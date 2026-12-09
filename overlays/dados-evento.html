@@ -95,7 +95,6 @@ body.bg{background:linear-gradient(135deg,#3a2a22,#16100c)}
       <div class="bar title"><span>Recital de Natal</span></div>
       <div class="bar sub"><span>Apresentação de Natal das orquestras de <b>Viola</b>, <b>Sopros</b>, <b>Cordas</b> e <b>Piano</b></span></div>
     </div>
-    <div class="logo"><img src="../apresentacao/assets/logo-branco.png" alt="Instituto Cultural das Montanhas"></div>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -112,7 +111,7 @@ addEventListener('resize',fit); fit();
 
 const lt=document.getElementById('lt'); let timer;
 function sparks(){
-  const s=Math.min(innerWidth/1920,innerHeight/1080), r=lt.querySelector('.logo').getBoundingClientRect();
+  const s=Math.min(innerWidth/1920,innerHeight/1080), r=lt.querySelector('.title').getBoundingClientRect();
   for(let i=0;i<26;i++){ const d=document.createElement('div'); d.className='spark';
     d.style.left=(r.left/s + Math.random()*r.width/s)+'px'; d.style.top=(r.top/s + Math.random()*r.height/s)+'px';
     const a=Math.random()*6.28, v=60+Math.random()*160;
