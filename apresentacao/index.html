@@ -195,6 +195,7 @@ body.hide-cursor{cursor:none}
 .perf .txt .kicker{font-size:24px}
 .perf .txt .call{font-family:var(--serif);font-style:italic;font-size:62px;color:var(--gold2);margin:26px 0 4px}
 .perf .txt h2{font-family:var(--title);font-weight:400;font-size:132px;line-height:1.02;letter-spacing:.01em}
+.perf .txt h2.long{font-size:108px}
 .perf .txt .line{height:2px;width:520px;margin:46px 0 36px;background:linear-gradient(90deg,var(--gold),transparent)}
 .slide.active .perf .txt .line{animation:grow2 1.6s cubic-bezier(.2,.8,.2,1) both;animation-delay:1.3s}
 @keyframes grow2{from{width:0}to{width:520px}}
@@ -308,10 +309,10 @@ body.hide-cursor{cursor:none}
         <div class="place"><small>CENTRO CULTURAL</small><span>JOSÉ RIBEIRO<br>TRISTÃO</span></div>
       </div>
       <div class="chips">
-        <div class="chip a zoom" style="--d:2.3s">Orquestra de Viola</div>
+        <div class="chip a zoom" style="--d:2.3s">Orquestra de Sopros das Montanhas</div>
         <div class="chip a zoom" style="--d:2.45s">Alunos de Piano</div>
-        <div class="chip a zoom" style="--d:2.6s">Orquestra Jônice Tristão</div>
-        <div class="chip a zoom" style="--d:2.75s">Orquestra de Sopros</div>
+        <div class="chip a zoom" style="--d:2.6s">Orquestra de Viola das Montanhas</div>
+        <div class="chip a zoom" style="--d:2.75s">Orquestra Jônice Tristão</div>
       </div>
       <div class="soon a zoom" style="--d:3.2s"><span><i></i>Em instantes, o espetáculo vai começar<i></i></span></div>
     </div>
@@ -348,32 +349,32 @@ body.hide-cursor{cursor:none}
     </div>
   </section>
 
-  <!-- ====== SLIDE 4 · ORQUESTRA DE VIOLA ====== -->
-  <section class="slide" id="s4" data-name="Orquestra de Viola">
+  <!-- ====== SLIDE 4 · ORQUESTRA DE SOPROS DAS MONTANHAS ====== -->
+  <section class="slide" id="s4" data-name="Orquestra de Sopros das Montanhas">
     <div class="perf">
       <div class="art">
         <div class="num a fade" style="--d:.3s">01</div>
         <div class="halo"></div><div class="circle a zoom" style="--d:.2s"></div><div class="circle c2"></div>
-        <!-- viola caipira -->
-        <svg class="inst" viewBox="0 0 220 420">
-          <path class="ln" pathLength="1" d="M110 410 C40 410 22 352 44 318 C58 296 56 282 48 268 C30 236 52 204 110 204 C168 204 190 236 172 268 C164 282 162 296 176 318 C198 352 180 410 110 410 Z"/>
-          <circle class="ln" pathLength="1" cx="110" cy="282" r="20"/>
-          <circle class="ln thin" pathLength="1" cx="110" cy="282" r="27"/>
-          <path class="ln" pathLength="1" d="M100 210 L100 40 L120 40 L120 210"/>
-          <path class="ln" pathLength="1" d="M98 40 L92 6 Q110 -4 128 6 L122 40 Z"/>
-          <g class="vib"><path class="ln thin" pathLength="1" d="M104 36 L104 372 M108 36 L108 372 M112 36 L112 372 M116 36 L116 372"/></g>
-          <path class="ln" pathLength="1" d="M86 372 L134 372"/>
-          <path class="ln thin" pathLength="1" d="M100 70 L120 70 M100 98 L120 98 M100 124 L120 124 M100 148 L120 148 M100 170 L120 170 M100 190 L120 190"/>
-          <path class="ln thin" pathLength="1" d="M88 14 L80 14 M88 26 L80 26 M132 14 L140 14 M132 26 L140 26"/>
-          <g class="emit" transform="translate(110 282)"><text style="--x:-150px;--y:-170px;--r:-25deg;--dl:0s;font-size:40px">♪</text><text style="--x:140px;--y:-210px;--r:20deg;--dl:0.45s;font-size:46px">♫</text><text style="--x:-90px;--y:-300px;--r:-10deg;--dl:0.9s;font-size:34px">♩</text><text style="--x:190px;--y:-90px;--r:30deg;--dl:1.35s;font-size:40px">♬</text><text style="--x:60px;--y:-320px;--r:15deg;--dl:1.8s;font-size:36px">♪</text><text style="--x:-200px;--y:-60px;--r:-30deg;--dl:2.25s;font-size:42px">♫</text><text style="--x:120px;--y:-140px;--r:10deg;--dl:2.7s;font-size:32px">♪</text><text style="--x:-40px;--y:-240px;--r:-8deg;--dl:3.15s;font-size:44px">♬</text></g>
+        <!-- trompete -->
+        <svg class="inst wide" viewBox="0 0 420 200">
+          <path class="ln" pathLength="1" d="M22 86 L8 80 L8 112 L22 106 Z"/>
+          <path class="ln" pathLength="1" d="M22 92 L270 92 M22 100 L270 100"/>
+          <g class="bell"><path class="ln" pathLength="1" d="M270 88 L300 86 Q360 80 410 30 L410 162 Q360 112 300 106 L270 104 Z"/></g>
+          <path class="ln" pathLength="1" d="M90 100 L90 140 Q90 160 112 160 L250 160 Q272 160 272 140 L272 104"/>
+          <path class="ln" pathLength="1" d="M60 92 L60 60 Q60 44 78 44 L120 44"/>
+          <path class="ln" pathLength="1" d="M140 60 L140 140 M175 60 L175 140 M210 60 L210 140"/>
+          <path class="ln" pathLength="1" d="M132 60 L148 60 M167 60 L183 60 M202 60 L218 60"/>
+          <g class="valve" style="--vd:0s"><circle class="ln" pathLength="1" cx="140" cy="44" r="10"/><path class="ln thin" pathLength="1" d="M140 54 L140 60"/></g><g class="valve" style="--vd:0.5s"><circle class="ln" pathLength="1" cx="175" cy="44" r="10"/><path class="ln thin" pathLength="1" d="M175 54 L175 60"/></g><g class="valve" style="--vd:1.0s"><circle class="ln" pathLength="1" cx="210" cy="44" r="10"/><path class="ln thin" pathLength="1" d="M210 54 L210 60"/></g>
+          <path class="ln thin" pathLength="1" d="M392 40 Q378 96 392 152"/>
+          <g class="emit" transform="translate(395 96)"><text style="--x:40px;--y:-190px;--r:15deg;--dl:0s;font-size:40px">♪</text><text style="--x:70px;--y:-120px;--r:20deg;--dl:0.5s;font-size:46px">♫</text><text style="--x:-30px;--y:-230px;--r:-10deg;--dl:1s;font-size:34px">♩</text><text style="--x:60px;--y:120px;--r:25deg;--dl:1.5s;font-size:40px">♬</text><text style="--x:10px;--y:-150px;--r:10deg;--dl:2s;font-size:36px">♪</text><text style="--x:50px;--y:170px;--r:-15deg;--dl:2.5s;font-size:42px">♫</text></g>
         </svg>
       </div>
       <div class="txt">
         <div class="kicker a left" style="--d:.4s">Apresentação</div>
-        <div class="call a left" style="--d:.7s">Recebam com muitos aplausos a</div>
-        <h2 class="a up" style="--d:1s"><span class="gold">Orquestra<br>de Viola</span></h2>
+        <div class="call a left" style="--d:.7s">Abrindo as apresentações, recebam a</div>
+        <h2 class="a up long" style="--d:1s"><span class="gold">Orquestra<br>de Sopros<br>das Montanhas</span></h2>
         <div class="line"></div>
-        <p class="a fade" style="--d:1.8s">A tradição da viola caipira, com a alma das montanhas, abrindo o nosso Recital de Natal.</p>
+        <p class="a fade" style="--d:1.8s">Metais e madeiras em harmonia, no som vibrante e festivo do Natal.</p>
       </div>
     </div>
   </section>
@@ -411,11 +412,41 @@ body.hide-cursor{cursor:none}
     </div>
   </section>
 
-  <!-- ====== SLIDE 6 · ORQUESTRA JÔNICE TRISTÃO ====== -->
-  <section class="slide" id="s6" data-name="Orquestra Jônice Tristão">
+  <!-- ====== SLIDE 6 · ORQUESTRA DE VIOLA DAS MONTANHAS ====== -->
+  <section class="slide" id="s6" data-name="Orquestra de Viola das Montanhas">
     <div class="perf">
       <div class="art">
         <div class="num a fade" style="--d:.3s">03</div>
+        <div class="halo"></div><div class="circle a zoom" style="--d:.2s"></div><div class="circle c2"></div>
+        <!-- viola caipira -->
+        <svg class="inst" viewBox="0 0 220 420">
+          <path class="ln" pathLength="1" d="M110 410 C40 410 22 352 44 318 C58 296 56 282 48 268 C30 236 52 204 110 204 C168 204 190 236 172 268 C164 282 162 296 176 318 C198 352 180 410 110 410 Z"/>
+          <circle class="ln" pathLength="1" cx="110" cy="282" r="20"/>
+          <circle class="ln thin" pathLength="1" cx="110" cy="282" r="27"/>
+          <path class="ln" pathLength="1" d="M100 210 L100 40 L120 40 L120 210"/>
+          <path class="ln" pathLength="1" d="M98 40 L92 6 Q110 -4 128 6 L122 40 Z"/>
+          <g class="vib"><path class="ln thin" pathLength="1" d="M104 36 L104 372 M108 36 L108 372 M112 36 L112 372 M116 36 L116 372"/></g>
+          <path class="ln" pathLength="1" d="M86 372 L134 372"/>
+          <path class="ln thin" pathLength="1" d="M100 70 L120 70 M100 98 L120 98 M100 124 L120 124 M100 148 L120 148 M100 170 L120 170 M100 190 L120 190"/>
+          <path class="ln thin" pathLength="1" d="M88 14 L80 14 M88 26 L80 26 M132 14 L140 14 M132 26 L140 26"/>
+          <g class="emit" transform="translate(110 282)"><text style="--x:-150px;--y:-170px;--r:-25deg;--dl:0s;font-size:40px">♪</text><text style="--x:140px;--y:-210px;--r:20deg;--dl:0.45s;font-size:46px">♫</text><text style="--x:-90px;--y:-300px;--r:-10deg;--dl:0.9s;font-size:34px">♩</text><text style="--x:190px;--y:-90px;--r:30deg;--dl:1.35s;font-size:40px">♬</text><text style="--x:60px;--y:-320px;--r:15deg;--dl:1.8s;font-size:36px">♪</text><text style="--x:-200px;--y:-60px;--r:-30deg;--dl:2.25s;font-size:42px">♫</text><text style="--x:120px;--y:-140px;--r:10deg;--dl:2.7s;font-size:32px">♪</text><text style="--x:-40px;--y:-240px;--r:-8deg;--dl:3.15s;font-size:44px">♬</text></g>
+        </svg>
+      </div>
+      <div class="txt">
+        <div class="kicker a left" style="--d:.4s">Apresentação</div>
+        <div class="call a left" style="--d:.7s">Recebam com muitos aplausos a</div>
+        <h2 class="a up long" style="--d:1s"><span class="gold">Orquestra<br>de Viola<br>das Montanhas</span></h2>
+        <div class="line"></div>
+        <p class="a fade" style="--d:1.8s">A tradição da viola caipira, com a alma das montanhas, em clima de Natal.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== SLIDE 7 · ORQUESTRA JÔNICE TRISTÃO ====== -->
+  <section class="slide" id="s7" data-name="Orquestra Jônice Tristão">
+    <div class="perf">
+      <div class="art">
+        <div class="num a fade" style="--d:.3s">04</div>
         <div class="halo"></div><div class="circle a zoom" style="--d:.2s"></div><div class="circle c2"></div>
         <!-- violino + arco -->
         <svg class="inst" viewBox="0 0 260 440">
@@ -432,40 +463,10 @@ body.hide-cursor{cursor:none}
       </div>
       <div class="txt">
         <div class="kicker a left" style="--d:.4s">Apresentação</div>
-        <div class="call a left" style="--d:.7s">É com grande alegria que chamamos a</div>
+        <div class="call a left" style="--d:.7s">Para encerrar com brilho, a</div>
         <h2 class="a up" style="--d:1s"><span class="gold">Orquestra<br>Jônice Tristão</span></h2>
         <div class="line"></div>
         <p class="a fade" style="--d:1.8s">Cordas que emocionam e encantam, celebrando a magia do Natal.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ====== SLIDE 7 · ORQUESTRA DE SOPROS ====== -->
-  <section class="slide" id="s7" data-name="Orquestra de Sopros">
-    <div class="perf">
-      <div class="art">
-        <div class="num a fade" style="--d:.3s">04</div>
-        <div class="halo"></div><div class="circle a zoom" style="--d:.2s"></div><div class="circle c2"></div>
-        <!-- trompete -->
-        <svg class="inst wide" viewBox="0 0 420 200">
-          <path class="ln" pathLength="1" d="M22 86 L8 80 L8 112 L22 106 Z"/>
-          <path class="ln" pathLength="1" d="M22 92 L270 92 M22 100 L270 100"/>
-          <g class="bell"><path class="ln" pathLength="1" d="M270 88 L300 86 Q360 80 410 30 L410 162 Q360 112 300 106 L270 104 Z"/></g>
-          <path class="ln" pathLength="1" d="M90 100 L90 140 Q90 160 112 160 L250 160 Q272 160 272 140 L272 104"/>
-          <path class="ln" pathLength="1" d="M60 92 L60 60 Q60 44 78 44 L120 44"/>
-          <path class="ln" pathLength="1" d="M140 60 L140 140 M175 60 L175 140 M210 60 L210 140"/>
-          <path class="ln" pathLength="1" d="M132 60 L148 60 M167 60 L183 60 M202 60 L218 60"/>
-          <g class="valve" style="--vd:0s"><circle class="ln" pathLength="1" cx="140" cy="44" r="10"/><path class="ln thin" pathLength="1" d="M140 54 L140 60"/></g><g class="valve" style="--vd:0.5s"><circle class="ln" pathLength="1" cx="175" cy="44" r="10"/><path class="ln thin" pathLength="1" d="M175 54 L175 60"/></g><g class="valve" style="--vd:1.0s"><circle class="ln" pathLength="1" cx="210" cy="44" r="10"/><path class="ln thin" pathLength="1" d="M210 54 L210 60"/></g>
-          <path class="ln thin" pathLength="1" d="M392 40 Q378 96 392 152"/>
-          <g class="emit" transform="translate(395 96)"><text style="--x:40px;--y:-190px;--r:15deg;--dl:0s;font-size:40px">♪</text><text style="--x:70px;--y:-120px;--r:20deg;--dl:0.5s;font-size:46px">♫</text><text style="--x:-30px;--y:-230px;--r:-10deg;--dl:1s;font-size:34px">♩</text><text style="--x:60px;--y:120px;--r:25deg;--dl:1.5s;font-size:40px">♬</text><text style="--x:10px;--y:-150px;--r:10deg;--dl:2s;font-size:36px">♪</text><text style="--x:50px;--y:170px;--r:-15deg;--dl:2.5s;font-size:42px">♫</text></g>
-        </svg>
-      </div>
-      <div class="txt">
-        <div class="kicker a left" style="--d:.4s">Apresentação</div>
-        <div class="call a left" style="--d:.7s">Para encerrar com brilho, a</div>
-        <h2 class="a up" style="--d:1s"><span class="gold">Orquestra<br>de Sopros</span></h2>
-        <div class="line"></div>
-        <p class="a fade" style="--d:1.8s">Metais e madeiras em harmonia, no som vibrante e festivo do Natal.</p>
       </div>
     </div>
   </section>
