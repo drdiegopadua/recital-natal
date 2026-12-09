@@ -96,28 +96,39 @@ body.hide-cursor{cursor:none}
   filter:saturate(1) contrast(1.04) brightness(.85);image-rendering:high-quality;backface-visibility:hidden;will-change:transform;animation:kenburns 26s ease-in-out infinite alternate}
 #s1 .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--bg0) 0%,transparent 35%),linear-gradient(180deg,rgba(13,3,5,.6),transparent 25%)}
 @keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.06) translate(-1%,-1%)}}
-#s1 .content{position:absolute;right:90px;top:0;bottom:150px;width:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-#s1 .logo{width:280px;margin-bottom:22px}
+#s1 .content{position:absolute;right:90px;top:0;bottom:160px;width:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#s1 .logo{width:230px;margin-bottom:16px}
 #s1 .presents{font-size:19px;letter-spacing:.5em}
-#s1 .recital{font-family:var(--title);font-size:72px;letter-spacing:.28em;margin:24px 0 6px;padding-left:.28em}
-#s1 .natal{font-family:var(--serif);font-weight:600;font-size:230px;line-height:.85;letter-spacing:-.01em;margin:14px 0 6px;
+#s1 .recital{font-family:var(--title);font-size:64px;letter-spacing:.28em;margin:18px 0 6px;padding-left:.28em}
+#s1 .natal{font-family:var(--serif);font-weight:600;font-size:200px;line-height:.85;letter-spacing:-.01em;margin:14px 0 6px;
   filter:drop-shadow(0 6px 30px rgba(227,194,126,.25))}
-#s1 .info{display:flex;align-items:center;gap:44px;margin-top:26px}
-#s1 .date{font-family:var(--sans);font-weight:800;font-size:80px;color:#fff;line-height:1}
+#s1 .info{display:flex;align-items:center;gap:44px;margin-top:20px}
+#s1 .date{font-family:var(--sans);font-weight:800;font-size:68px;color:#fff;line-height:1}
 #s1 .when{font-weight:700;color:var(--gold);letter-spacing:.3em;font-size:22px;margin-top:8px}
-#s1 .sep{width:2px;height:110px;background:linear-gradient(180deg,transparent,var(--gold),transparent)}
+#s1 .sep{width:2px;height:96px;background:linear-gradient(180deg,transparent,var(--gold),transparent)}
 #s1 .place{text-align:left}
 #s1 .place small{display:block;font-weight:700;color:var(--gold);letter-spacing:.3em;font-size:22px}
-#s1 .place span{display:block;font-size:36px;letter-spacing:.06em;line-height:1.15;margin-top:8px;color:#fff}
-#s1 .soon{margin-top:26px;font-family:var(--serif);font-style:italic;font-size:34px;color:var(--gold2);animation:breathe 3s ease-in-out infinite}
+#s1 .place span{display:block;font-size:32px;letter-spacing:.06em;line-height:1.15;margin-top:8px;color:#fff}
+#s1 .soon{margin-top:26px}
+#s1 .soon span{position:relative;display:inline-flex;align-items:center;gap:22px;padding:14px 46px 16px;border-radius:60px;overflow:hidden;
+  font-family:var(--serif);font-style:italic;font-weight:600;font-size:50px;line-height:1.1;color:#fff6dc;white-space:nowrap;
+  background:linear-gradient(100deg,rgba(90,15,26,.85),rgba(43,10,16,.9));border:2px solid var(--gold);
+  text-shadow:0 0 18px rgba(247,226,173,.55),0 2px 6px rgba(0,0,0,.6);animation:soonPulse 2.8s ease-in-out infinite}
+#s1 .soon span::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,240,200,.28) 50%,transparent 65%);
+  transform:translateX(-120%);animation:soonSweep 4s ease-in-out infinite 1s}
+#s1 .soon i{width:12px;height:12px;background:var(--gold2);transform:rotate(45deg);box-shadow:0 0 12px var(--gold);flex:none;animation:twinkle 1.6s ease-in-out infinite}
+#s1 .soon i:last-child{animation-delay:.8s}
+@keyframes soonPulse{0%,100%{transform:scale(1);box-shadow:0 0 20px rgba(227,194,126,.25),0 10px 30px rgba(0,0,0,.4)}
+  50%{transform:scale(1.04);box-shadow:0 0 50px rgba(247,226,173,.6),0 10px 30px rgba(0,0,0,.4)}}
+@keyframes soonSweep{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 @keyframes breathe{0%,100%{opacity:.45}50%{opacity:1}}
 .sponsors{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);background:#fff;border-radius:22px;padding:10px 26px;
   box-shadow:0 10px 50px rgba(0,0,0,.5),0 0 0 1px rgba(227,194,126,.4)}
-.sponsors img{display:block;height:96px}
+.sponsors img{display:block;height:84px}
 .slide.active .sponsors.a{animation-name:sponsorsIn}
 @keyframes sponsorsIn{from{opacity:0;transform:translate(-50%,80px)}to{opacity:1;transform:translate(-50%,0)}}
-#s1 .chips{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:28px;max-width:860px}
-.chip{border:1.5px solid rgba(227,194,126,.6);border-radius:40px;padding:12px 28px;font-weight:600;font-size:22px;color:#fff;
+#s1 .chips{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:22px;max-width:860px}
+.chip{border:1.5px solid rgba(227,194,126,.6);border-radius:40px;padding:9px 24px;font-weight:600;font-size:21px;color:#fff;
   background:rgba(43,10,16,.55);backdrop-filter:blur(4px)}
 #s1.loopcycle .natal .gold{animation:shimmer 7s linear infinite, pulseGlow 5s ease-in-out infinite}
 @keyframes pulseGlow{0%,100%{filter:drop-shadow(0 6px 30px rgba(227,194,126,.2))}50%{filter:drop-shadow(0 6px 60px rgba(247,226,173,.55))}}
@@ -302,7 +313,7 @@ body.hide-cursor{cursor:none}
         <div class="chip a zoom" style="--d:2.6s">Orquestra Jônice Tristão</div>
         <div class="chip a zoom" style="--d:2.75s">Orquestra de Sopros</div>
       </div>
-      <div class="soon a fade" style="--d:3.2s">Em instantes, o espetáculo vai começar</div>
+      <div class="soon a zoom" style="--d:3.2s"><span><i></i>Em instantes, o espetáculo vai começar<i></i></span></div>
     </div>
     <div class="sponsors a" style="--d:2.9s"><img src="assets/apoiadores.jpg" alt="Apoio, Patrocínio e Realização"></div>
   </section>
