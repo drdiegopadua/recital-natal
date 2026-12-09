@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recital de Natal · Instituto Cultural das Montanhas</title>
+<link rel="icon" href="assets/logo-dourado.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Marcellus&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   CONFIGURAÇÃO RÁPIDA → veja o bloco CONFIG no <script> abaixo
+   ========================================================== */
+:root{
+  --bg0:#0d0305; --bg1:#1c060a; --bg2:#2b0a10; --wine:#5a0f1a;
+  --gold:#e3c27e; --gold2:#f7e2ad; --gold3:#b8893d; --cream:#f5ead2;
+  --serif:'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --title:'Marcellus', 'Cormorant Garamond', Georgia, serif;
+  --sans:'Montserrat', 'Segoe UI', Arial, sans-serif;
+  --goldgrad:linear-gradient(100deg,#9c6b25 0%,#e3c27e 22%,#fff3cf 38%,#e3c27e 52%,#a8752c 70%,#f2d796 86%,#b8893d 100%);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;cursor:default}
+body.hide-cursor{cursor:none}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
+#stage{position:relative;width:1920px;height:1080px;flex:none;overflow:hidden;transform-origin:center center;
+  background:radial-gradient(ellipse 80% 70% at 50% 45%,var(--bg2) 0%,var(--bg1) 45%,var(--bg0) 100%);
+  font-family:var(--sans);color:var(--cream)}
+
+/* ---------- Background layers ---------- */
+#fx{position:absolute;inset:0;z-index:1;pointer-events:none}
+.glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;z-index:0;pointer-events:none;mix-blend-mode:screen}
+.glow.g1{width:900px;height:900px;left:-250px;top:-300px;background:#6b1422;animation:drift1 22s ease-in-out infinite}
+.glow.g2{width:800px;height:800px;right:-200px;bottom:-300px;background:#7a4b16;opacity:.35;animation:drift2 26s ease-in-out infinite}
+.glow.g3{width:600px;height:600px;left:45%;top:30%;background:#5a0f1a;opacity:.3;animation:drift1 30s ease-in-out infinite reverse}
+@keyframes drift1{0%,100%{transform:translate(0,0)}50%{transform:translate(180px,120px)}}
+@keyframes drift2{0%,100%{transform:translate(0,0)}50%{transform:translate(-160px,-140px)}}
+.vignette{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(0,0,0,.75) 100%)}
+.staff{position:absolute;left:-10%;width:120%;z-index:1;opacity:.13;pointer-events:none}
+.staff path{fill:none;stroke:var(--gold);stroke-width:1.3}
+.staff.s1{top:10%;animation:wave 18s ease-in-out infinite}
+.staff.s2{bottom:6%;animation:wave 22s ease-in-out infinite reverse}
+@keyframes wave{0%,100%{transform:translateX(0) rotate(-2deg)}50%{transform:translateX(-4%) rotate(1deg)}}
+#notes{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.note{position:absolute;bottom:-80px;color:var(--gold);font-family:Georgia,serif;opacity:0;
+  animation:rise linear forwards;text-shadow:0 0 18px rgba(227,194,126,.6)}
+@keyframes rise{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:.5}85%{opacity:.35}
+  100%{opacity:0;transform:translateY(-1250px) translateX(var(--dx)) rotate(var(--rot))}}
+
+/* ---------- Slides ---------- */
+.slide{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;transition:opacity 1.1s ease, visibility 0s linear 1.1s, transform 1.1s ease, filter 1.1s ease;
+  transform:scale(1.04);filter:blur(8px)}
+.slide.active{opacity:1;visibility:visible;transform:scale(1);filter:blur(0);transition:opacity 1.1s ease, visibility 0s, transform 1.4s cubic-bezier(.2,.7,.2,1), filter 1.1s ease}
+.slide.leaving{transform:scale(.96)}
+
+/* entrance animations: elements with .a + one effect */
+.a{opacity:0}
+.slide.active .a{animation-duration:1.2s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.75,.2,1);animation-delay:var(--d,0s)}
+.slide.active .up{animation-name:up}
+.slide.active .down{animation-name:down}
+.slide.active .fade{animation-name:fade}
+.slide.active .zoom{animation-name:zoom}
+.slide.active .left{animation-name:left}
+.slide.active .right{animation-name:right}
+.slide.active .blur{animation-name:blurIn;animation-duration:1.8s}
+.slide.active .spread{animation-name:spread;animation-duration:2s}
+@keyframes up{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+@keyframes down{from{opacity:0;transform:translateY(-50px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes zoom{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes left{from{opacity:0;transform:translateX(-90px)}to{opacity:1;transform:none}}
+@keyframes right{from{opacity:0;transform:translateX(90px)}to{opacity:1;transform:none}}
+@keyframes blurIn{from{opacity:0;filter:blur(24px);transform:scale(1.15)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes spread{from{opacity:0;letter-spacing:.05em}to{opacity:1}}
+
+/* ---------- Shared typography ---------- */
+.kicker{font-family:var(--sans);font-weight:600;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);font-size:22px}
+.gold{background:var(--goldgrad);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shimmer 7s linear infinite}
+@keyframes shimmer{0%{background-position:0% 50%}100%{background-position:250% 50%}}
+.divider{display:flex;align-items:center;gap:18px;justify-content:center}
+.divider i{display:block;height:2px;width:260px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.divider b{width:14px;height:14px;background:var(--gold2);transform:rotate(45deg);box-shadow:0 0 18px var(--gold),0 0 40px var(--gold3);animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{transform:rotate(45deg) scale(1);opacity:1}50%{transform:rotate(45deg) scale(.6);opacity:.6}}
+.slide.active .divider i{animation:grow 1.6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes grow{from{width:0}to{width:260px}}
+.logo{display:block;filter:drop-shadow(0 0 22px rgba(227,194,126,.25))}
+
+/* ---------- Slide 1 : Capa ---------- */
+#s1 .photo{position:absolute;left:0;top:0;bottom:0;width:58%;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 100%);mask-image:linear-gradient(90deg,#000 45%,transparent 100%)}
+#s1 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 35%;
+  filter:saturate(1) contrast(1.04) brightness(.85);image-rendering:high-quality;backface-visibility:hidden;will-change:transform;animation:kenburns 26s ease-in-out infinite alternate}
+#s1 .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--bg0) 0%,transparent 35%),linear-gradient(180deg,rgba(13,3,5,.6),transparent 25%)}
+@keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.06) translate(-1%,-1%)}}
+#s1 .content{position:absolute;right:90px;top:0;bottom:150px;width:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#s1 .logo{width:280px;margin-bottom:22px}
+#s1 .presents{font-size:19px;letter-spacing:.5em}
+#s1 .recital{font-family:var(--title);font-size:72px;letter-spacing:.28em;margin:24px 0 6px;padding-left:.28em}
+#s1 .natal{font-family:var(--serif);font-weight:600;font-size:230px;line-height:.85;letter-spacing:-.01em;margin:14px 0 6px;
+  filter:drop-shadow(0 6px 30px rgba(227,194,126,.25))}
+#s1 .info{display:flex;align-items:center;gap:44px;margin-top:26px}
+#s1 .date{font-family:var(--sans);font-weight:800;font-size:80px;color:#fff;line-height:1}
+#s1 .when{font-weight:700;color:var(--gold);letter-spacing:.3em;font-size:22px;margin-top:8px}
+#s1 .sep{width:2px;height:110px;background:linear-gradient(180deg,transparent,var(--gold),transparent)}
+#s1 .place{text-align:left}
+#s1 .place small{display:block;font-weight:700;color:var(--gold);letter-spacing:.3em;font-size:22px}
+#s1 .place span{display:block;font-size:36px;letter-spacing:.06em;line-height:1.15;margin-top:8px;color:#fff}
+#s1 .soon{margin-top:26px;font-family:var(--serif);font-style:italic;font-size:34px;color:var(--gold2);animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.45}50%{opacity:1}}
+.sponsors{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);background:#fff;border-radius:22px;padding:10px 26px;
+  box-shadow:0 10px 50px rgba(0,0,0,.5),0 0 0 1px rgba(227,194,126,.4)}
+.sponsors img{display:block;height:96px}
+.slide.active .sponsors.a{animation-name:sponsorsIn}
+@keyframes sponsorsIn{from{opacity:0;transform:translate(-50%,80px)}to{opacity:1;transform:translate(-50%,0)}}
+#s1 .chips{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:28px;max-width:860px}
+.chip{border:1.5px solid rgba(227,194,126,.6);border-radius:40px;padding:12px 28px;font-weight:600;font-size:22px;color:#fff;
+  background:rgba(43,10,16,.55);backdrop-filter:blur(4px)}
+#s1.loopcycle .natal .gold{animation:shimmer 7s linear infinite, pulseGlow 5s ease-in-out infinite}
+@keyframes pulseGlow{0%,100%{filter:drop-shadow(0 6px 30px rgba(227,194,126,.2))}50%{filter:drop-shadow(0 6px 60px rgba(247,226,173,.55))}}
+
+/* ---------- Slide 2 : Vídeos ---------- */
+#s2 .wrap{position:relative;width:1500px;height:844px;border-radius:26px;overflow:hidden;
+  box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 0 2px rgba(227,194,126,.55),0 0 80px rgba(227,194,126,.15);background:#000}
+#s2 video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+#s2 .label{position:absolute;top:44px;left:50%;transform:translateX(-50%);text-align:center;z-index:3;white-space:nowrap}
+#s2 .label .kicker{font-size:18px}
+#s2 .tag{position:absolute;left:30px;bottom:28px;z-index:4;background:rgba(13,3,5,.72);border:1px solid rgba(227,194,126,.5);
+  border-radius:40px;padding:10px 24px;font-weight:600;font-size:20px;letter-spacing:.08em;color:var(--gold2);backdrop-filter:blur(6px);
+  transition:opacity .6s}
+#s2 .tag.hide{opacity:0}
+#s2 .empty,#s2 .startbtn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;
+  background:radial-gradient(ellipse at center,#2b0a10,#0d0305);z-index:5}
+#s2 .empty h3{font-family:var(--title);font-size:52px;color:var(--gold2);font-weight:400}
+#s2 .empty p{font-size:22px;opacity:.8;max-width:900px;line-height:1.5}
+#s2 .empty code{color:var(--gold);font-size:20px}
+.btn{cursor:pointer;border:1.5px solid var(--gold);background:linear-gradient(180deg,rgba(227,194,126,.22),rgba(227,194,126,.06));color:var(--gold2);
+  font:600 22px var(--sans);letter-spacing:.12em;padding:16px 38px;border-radius:50px;transition:.3s}
+.btn:hover{background:var(--gold);color:#1c060a}
+#s2 .startbtn{background:rgba(0,0,0,.55)}
+#s2 .play{width:150px;height:150px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 0 50px rgba(227,194,126,.4);animation:breathe 2.4s ease-in-out infinite}
+#s2 .play::after{content:"";border-left:46px solid var(--gold2);border-top:28px solid transparent;border-bottom:28px solid transparent;margin-left:12px}
+.hidden{display:none!important}
+#s2 .curtain{position:absolute;inset:0;z-index:6;pointer-events:none;background:#000;opacity:0;transition:opacity .8s}
+#s2 .curtain.on{opacity:1}
+
+/* ---------- Slide 3 : Abertura ---------- */
+.center{display:flex;flex-direction:column;align-items:center;text-align:center}
+#s3 .logo{width:380px;margin-bottom:56px}
+#s3 h2{font-family:var(--serif);font-weight:600;font-size:150px;line-height:.95}
+#s3 h2 em{font-style:italic;font-weight:500}
+#s3 .who{margin-top:46px;font-size:34px;letter-spacing:.12em;color:#fff;font-weight:500}
+#s3 .who strong{display:block;font-family:var(--title);font-weight:400;font-size:60px;letter-spacing:.04em;margin-top:14px}
+#s3 .rings{position:absolute;left:50%;top:50%;width:0;height:0;z-index:-1}
+#s3 .rings span{position:absolute;left:50%;top:50%;border:1px solid rgba(227,194,126,.25);border-radius:50%;transform:translate(-50%,-50%);
+  animation:ring 6s ease-out infinite}
+#s3 .rings span:nth-child(2){animation-delay:2s}
+#s3 .rings span:nth-child(3){animation-delay:4s}
+@keyframes ring{from{width:200px;height:200px;opacity:.9}to{width:1700px;height:1700px;opacity:0}}
+
+/* ---------- Slides 4-7 : Apresentações ---------- */
+.perf{position:absolute;inset:0;display:grid;grid-template-columns:780px 1fr;align-items:center;padding:0 120px 0 110px;gap:40px}
+.perf .art{position:relative;height:820px;display:flex;align-items:center;justify-content:center}
+.perf .art .halo{position:absolute;width:640px;height:640px;border-radius:50%;
+  background:radial-gradient(circle,rgba(227,194,126,.28),rgba(227,194,126,.05) 55%,transparent 70%);animation:breathe 4s ease-in-out infinite}
+.perf .art .circle{position:absolute;width:600px;height:600px;border-radius:50%;border:1.5px solid rgba(227,194,126,.45)}
+.perf .art .circle.c2{width:680px;height:680px;border-style:dashed;border-color:rgba(227,194,126,.25);animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.perf .art svg.inst{position:relative;width:auto;height:560px;overflow:visible;filter:drop-shadow(0 0 16px rgba(227,194,126,.45))}
+.perf .art svg.inst.wide{width:640px;height:auto}
+.inst .ln{fill:none;stroke:url(#goldStroke);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.inst .thin{stroke-width:2}
+.inst .fl{fill:url(#goldFill);opacity:0}
+.slide.active .inst .ln{animation:draw 2.6s cubic-bezier(.6,.1,.3,1) forwards;animation-delay:calc(var(--d,0s) + .5s)}
+.slide.active .inst .fl{animation:fillIn 1.2s ease forwards;animation-delay:2.6s}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fillIn{to{opacity:.9}}
+.perf .num{position:absolute;left:-30px;top:30px;font-family:var(--serif);font-weight:700;font-size:240px;line-height:1;
+  color:transparent;-webkit-text-stroke:1.5px rgba(227,194,126,.35)}
+.perf .txt .kicker{font-size:24px}
+.perf .txt .call{font-family:var(--serif);font-style:italic;font-size:62px;color:var(--gold2);margin:26px 0 4px}
+.perf .txt h2{font-family:var(--title);font-weight:400;font-size:132px;line-height:1.02;letter-spacing:.01em}
+.perf .txt .line{height:2px;width:520px;margin:46px 0 36px;background:linear-gradient(90deg,var(--gold),transparent)}
+.slide.active .perf .txt .line{animation:grow2 1.6s cubic-bezier(.2,.8,.2,1) both;animation-delay:1.3s}
+@keyframes grow2{from{width:0}to{width:520px}}
+.perf .txt p{font-size:30px;line-height:1.5;color:#efe3c8;max-width:900px;font-weight:400}
+.eq{display:flex;align-items:flex-end;gap:9px;height:70px;margin-top:50px}
+.eq span{width:10px;border-radius:6px;background:linear-gradient(180deg,var(--gold2),var(--gold3));animation:eq 1.1s ease-in-out infinite alternate}
+@keyframes eq{from{height:12%}to{height:100%}}
+.applause{display:inline-flex;align-items:center;gap:14px;margin-top:40px;font-weight:600;font-size:24px;letter-spacing:.25em;color:var(--gold);text-transform:uppercase}
+.applause::before{content:"";width:60px;height:2px;background:var(--gold)}
+
+/* ---------- Instrumentos vivos ---------- */
+.emit text{opacity:0;fill:#f7e2ad;font-family:Georgia,'Segoe UI Symbol',serif;text-anchor:middle;
+  transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 6px rgba(247,226,173,.8))}
+.slide.active .emit text{animation:emit 3.6s ease-out infinite;animation-delay:calc(3.2s + var(--dl))}
+@keyframes emit{0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}
+  12%{opacity:1}70%{opacity:.85}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.25) rotate(var(--r))}}
+.vib{transform-box:fill-box;transform-origin:center}
+.slide.active .vib{animation:vib .09s linear infinite;animation-delay:3.2s}
+@keyframes vib{0%,100%{transform:translateX(0)}25%{transform:translateX(.7px)}75%{transform:translateX(-.7px)}}
+.wk{fill:url(#goldFill);opacity:0;transform-box:fill-box;transform-origin:top}
+.slide.active .wk{animation:keyW 2.8s ease-out infinite;animation-delay:calc(3.2s + var(--k))}
+@keyframes keyW{0%{opacity:0;transform:none}5%{opacity:.85;transform:scaleY(.94)}22%{opacity:0;transform:none}100%{opacity:0}}
+.bk{transform-box:fill-box;transform-origin:top}
+.slide.active .bk.on{animation:keyB 2.8s ease-out infinite;animation-delay:calc(3.2s + var(--k))}
+@keyframes keyB{0%,100%{transform:none;filter:none}5%{transform:scaleY(.86);filter:brightness(1.8) drop-shadow(0 0 6px #fff1c8)}20%{transform:none;filter:none}}
+.slide.active .bow{animation:bowing 1.8s ease-in-out infinite;animation-delay:3.2s}
+@keyframes bowing{0%,100%{transform:translate(-26px,-41px)}50%{transform:translate(26px,41px)}}
+.slide.active .valve{animation:valve 2.4s ease-in-out infinite;animation-delay:calc(3.2s + var(--vd))}
+@keyframes valve{0%,100%{transform:none}6%,26%{transform:translateY(7px)}32%{transform:none}}
+.slide.active .bell{animation:bell 2.4s ease-in-out infinite;animation-delay:3.2s}
+@keyframes bell{0%,100%{filter:none}50%{filter:drop-shadow(0 0 10px rgba(255,241,200,.9))}}
+
+/* ---------- Slide 8 : Agradecimento ---------- */
+#s8 h2{font-family:var(--serif);font-weight:600;font-size:170px;line-height:.9}
+#s8 .sub{font-size:32px;margin-top:22px;letter-spacing:.06em;color:#f2e6cc}
+#s8 .cards{display:flex;gap:46px;margin-top:70px}
+#s8 .card{width:640px;padding:50px 50px 46px;border-radius:28px;text-align:center;
+  background:linear-gradient(160deg,rgba(90,15,26,.55),rgba(28,6,10,.7));border:1.5px solid rgba(227,194,126,.45);
+  box-shadow:0 30px 80px rgba(0,0,0,.45), inset 0 0 60px rgba(227,194,126,.06);position:relative;overflow:hidden}
+#s8 .card::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,240,200,.14) 50%,transparent 70%);
+  transform:translateX(-100%);animation:sweep 6s ease-in-out infinite;animation-delay:var(--sd,2s)}
+@keyframes sweep{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+#s8 .ico{width:96px;height:96px;margin:0 auto 24px;border-radius:50%;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:46px;
+  box-shadow:0 0 30px rgba(227,194,126,.3)}
+#s8 .ico svg{width:52px;height:52px;fill:none;stroke:var(--gold2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#s8 .card h3{font-family:var(--title);font-weight:400;font-size:48px;color:var(--gold2)}
+#s8 .card p{font-size:25px;line-height:1.55;margin-top:18px;color:#efe3c8}
+#s8 .year{margin-top:60px;font-family:var(--serif);font-style:italic;font-size:40px;color:var(--gold2)}
+
+/* ---------- Slide 9 : Boa noite ---------- */
+#s9 .logo{width:300px;margin-bottom:40px}
+#s9 .gn{font-family:var(--serif);font-style:italic;font-size:70px;color:#fff}
+#s9 h2{font-family:var(--serif);font-weight:600;font-size:250px;line-height:.85;margin:10px 0 0}
+#s9 .wish{font-family:var(--title);font-size:46px;letter-spacing:.24em;margin-top:34px;padding-left:.24em}
+#s9 .thanks{margin-top:26px;font-size:26px;color:#efe3c8;letter-spacing:.08em}
+#s9 .center{margin-top:-160px}
+
+/* ---------- UI ---------- */
+#ui{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;
+  opacity:0;transition:opacity .5s;pointer-events:none}
+#ui.show{opacity:1;pointer-events:auto}
+#ui button.dot{width:12px;height:12px;border-radius:50%;border:1px solid var(--gold);background:transparent;cursor:pointer;padding:0}
+#ui button.dot.on{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+#ui .hint{position:fixed;right:18px;bottom:14px;color:rgba(245,234,210,.55);font:500 12px var(--sans);letter-spacing:.05em;text-align:right;line-height:1.6}
+#ui .fs{position:fixed;left:18px;bottom:12px;background:rgba(0,0,0,.5);color:var(--gold);border:1px solid rgba(227,194,126,.5);border-radius:20px;padding:7px 16px;font:600 12px var(--sans);cursor:pointer;letter-spacing:.1em}
+#progress{position:absolute;left:0;top:0;height:3px;z-index:20;background:linear-gradient(90deg,var(--gold3),var(--gold2));transition:width 1s ease;box-shadow:0 0 12px var(--gold)}
+</style>
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+
+  <!-- ====== FUNDO ANIMADO ====== -->
+  <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+  <svg class="staff s1" viewBox="0 0 2400 160" preserveAspectRatio="none"><g>
+    <path d="M0 30 C400 0 800 80 1200 40 S2000 0 2400 40"/><path d="M0 50 C400 20 800 100 1200 60 S2000 20 2400 60"/>
+    <path d="M0 70 C400 40 800 120 1200 80 S2000 40 2400 80"/><path d="M0 90 C400 60 800 140 1200 100 S2000 60 2400 100"/>
+    <path d="M0 110 C400 80 800 160 1200 120 S2000 80 2400 120"/></g></svg>
+  <svg class="staff s2" viewBox="0 0 2400 160" preserveAspectRatio="none"><g>
+    <path d="M0 40 C500 90 900 0 1300 50 S2000 100 2400 30"/><path d="M0 60 C500 110 900 20 1300 70 S2000 120 2400 50"/>
+    <path d="M0 80 C500 130 900 40 1300 90 S2000 140 2400 70"/><path d="M0 100 C500 150 900 60 1300 110 S2000 160 2400 90"/>
+    <path d="M0 120 C500 170 900 80 1300 130 S2000 180 2400 110"/></g></svg>
+  <div id="notes"></div>
+  <canvas id="fx" width="1920" height="1080"></canvas>
+  <div id="progress"></div>
+
+  <!-- gradientes compartilhados pelos instrumentos -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="goldStroke" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff1c8"/><stop offset=".45" stop-color="#e3c27e"/><stop offset="1" stop-color="#a8752c"/>
+      </linearGradient>
+      <linearGradient id="goldFill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f7e2ad"/><stop offset="1" stop-color="#b8893d"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- ====== SLIDE 1 · CAPA (loop) ====== -->
+  <section class="slide" id="s1" data-name="Capa">
+    <div class="photo a fade" style="--d:.2s"><img src="assets/foto-orquestra-4k.jpg" alt=""></div>
+    <div class="content">
+      <img class="logo a down" style="--d:.3s" src="assets/logo-branco.png" alt="Instituto Cultural das Montanhas">
+      <div class="kicker presents a spread" style="--d:.6s">apresenta</div>
+      <div class="recital a up" style="--d:.9s"><span class="gold">RECITAL DE</span></div>
+      <div class="divider a fade" style="--d:1.1s"><i style="--d:1.1s"></i><b></b><i style="--d:1.1s"></i></div>
+      <div class="natal a blur" style="--d:1.3s"><span class="gold">Natal</span></div>
+      <div class="info a up" style="--d:1.9s">
+        <div><div class="date">10/12</div><div class="when">QUINTA · 19H</div></div>
+        <div class="sep"></div>
+        <div class="place"><small>CENTRO CULTURAL</small><span>JOSÉ RIBEIRO<br>TRISTÃO</span></div>
+      </div>
+      <div class="chips">
+        <div class="chip a zoom" style="--d:2.3s">Orquestra de Viola</div>
+        <div class="chip a zoom" style="--d:2.45s">Alunos de Piano</div>
+        <div class="chip a zoom" style="--d:2.6s">Orquestra Jônice Tristão</div>
+        <div class="chip a zoom" style="--d:2.75s">Orquestra de Sopros</div>
+      </div>
+      <div class="soon a fade" style="--d:3.2s">Em instantes, o espetáculo vai começar</div>
+    </div>
+    <div class="sponsors a" style="--d:2.9s"><img src="assets/apoiadores.jpg" alt="Apoio, Patrocínio e Realização"></div>
+  </section>
+
+  <!-- ====== SLIDE 2 · VÍDEOS INSTITUCIONAIS ====== -->
+  <section class="slide" id="s2" data-name="Vídeos institucionais">
+    <div class="label a down" style="--d:.2s"><div class="kicker">Abertura · Vídeos Institucionais</div></div>
+    <div class="wrap a zoom" style="--d:.4s;margin-top:70px">
+      <video id="vid" playsinline preload="auto"></video>
+      <div class="tag hide" id="vidTag"></div>
+      <div class="startbtn hidden" id="vidStart"><div class="play"></div><div class="kicker">Clique ou pressione P para iniciar</div></div>
+      <div class="empty hidden" id="vidEmpty">
+        <h3>Vídeos institucionais</h3>
+        <p>Coloque os vídeos na pasta <code>apresentacao/videos/</code> com os nomes
+          <code>01.mp4</code>, <code>02.mp4</code>, <code>03.mp4</code>…<br>ou escolha os arquivos agora:</p>
+        <label class="btn">ESCOLHER VÍDEOS<input type="file" id="vidPick" accept="video/*" multiple hidden></label>
+      </div>
+      <div class="curtain" id="vidCurtain"></div>
+    </div>
+  </section>
+
+  <!-- ====== SLIDE 3 · ABERTURA OFICIAL ====== -->
+  <section class="slide" id="s3" data-name="Abertura oficial">
+    <div class="rings"><span></span><span></span><span></span></div>
+    <div class="center">
+      <img class="logo a down" style="--d:.2s" src="assets/logo-branco.png" alt="">
+      <div class="kicker a spread" style="--d:.5s">Abertura Oficial</div>
+      <div class="divider a fade" style="--d:.7s;margin:30px 0 34px"><i style="--d:.7s"></i><b></b><i style="--d:.7s"></i></div>
+      <h2 class="a blur" style="--d:.9s"><span class="gold">Sejam muito</span><br><span class="gold"><em>bem-vindos</em></span></h2>
+      <div class="who a up" style="--d:1.6s">Com a palavra, o Presidente do
+        <strong class="gold" id="presName">Instituto Cultural das Montanhas</strong></div>
+    </div>
+  </section>
+
+  <!-- ====== SLIDE 4 · ORQUESTRA DE VIOLA ====== -->
+  <section class="slide" id="s4" data-name="Orquestra de Viola">
+    <div class="perf">
+      <div class="art">
+        <div class="num a fade" style="--d:.3s">01</div>
+        <div class="halo"></div><div class="circle a zoom" style="--d:.2s"></div><div class="circle c2"></div>
+        <!-- viola caipira -->
+        <svg class="inst" viewBox="0 0 220 420">
+          <path class="ln" pathLength="1" d="M110 410 C40 410 22 352 44 318 C58 296 56 282 48 268 C30 236 52 204 110 204 C168 204 190 236 172 268 C164 282 162 296 176 318 C198 352 180 410 110 410 Z"/>
+          <circle class="ln" pathLength="1" cx="110" cy="282" r="20"/>
+          <circle class="ln thin" pathLength="1" cx="110" cy="282" r="27"/>
+          <path class="ln" pathLength="1" d="M100 210 L100 40 L120 40 L120 210"/>
+          <path class="ln" pathLength="1" d="M98 40 L92 6 Q110 -4 128 6 L122 40 Z"/>
+          <g class="vib"><path class="ln thin" pathLength="1" d="M104 36 L104 372 M108 36 L108 372 M112 36 L112 372 M116 36 L116 372"/></g>
+          <path class="ln" pathLength="1" d="M86 372 L134 372"/>
+          <path class="ln thin" pathLength="1" d="M100 70 L120 70 M100 98 L120 98 M100 124 L120 124 M100 148 L120 148 M100 170 L120 170 M100 190 L120 190"/>
+          <path class="ln thin" pathLength="1" d="M88 14 L80 14 M88 26 L80 26 M132 14 L140 14 M132 26 L140 26"/>
+          <g class="emit" transform="translate(110 282)"><text style="--x:-150px;--y:-170px;--r:-25deg;--dl:0s;font-size:40px">♪</text><text style="--x:140px;--y:-210px;--r:20deg;--dl:0.45s;font-size:46px">♫</text><text style="--x:-90px;--y:-300px;--r:-10deg;--dl:0.9s;font-size:34px">♩</text><text style="--x:190px;--y:-90px;--r:30deg;--dl:1.35s;font-size:40px">♬</text><text style="--x:60px;--y:-320px;--r:15deg;--dl:1.8s;font-size:36px">♪</text><text style="--x:-200px;--y:-60px;--r:-30deg;--dl:2.25s;font-size:42px">♫</text><text style="--x:120px;--y:-140px;--r:10deg;--dl:2.7s;font-size:32px">♪</text><text style="--x:-40px;--y:-240px;--r:-8deg;--dl:3.15s;font-size:44px">♬</text></g>
+        </svg>
+      </div>
+      <div class="txt">
+        <div class="kicker a left" style="--d:.4s">Apresentação</div>
+        <div class="call a left" style="--d:.7s">Recebam com muitos aplausos a</div>
+        <h2 class="a up" style="--d:1s"><span class="gold">Orquestra<br>de Viola</span></h2>
+        <div class="line"></div>
+        <p class="a fade" style="--d:1.8s">A tradição da viola caipira, com a alma das montanhas, abrindo o nosso Recital de Natal.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== SLIDE 5 · ALUNOS DE PIANO ====== -->
+  <section class="slide" id="s5" data-name="Alunos de Piano">
+    <div class="perf">
+      <div class="art">
+        <div class="num a fade" style="--d:.3s">02</div>
+        <div class="halo"></div><div class="circle a zoom" style="--d:.2s"></div><div class="circle c2"></div>
+        <!-- piano de cauda (vista lateral) + teclado -->
+        <svg class="inst wide" viewBox="0 0 400 330">
+          <path class="ln" pathLength="1" d="M40 120 L40 60 Q40 30 80 30 L190 30 Q250 30 290 70 Q330 110 370 110 Q392 110 392 132 L392 150 L40 150 Z"/>
+          <path class="ln" pathLength="1" d="M40 60 L250 0 M250 0 L270 54"/>
+          <path class="ln" pathLength="1" d="M30 150 L400 150 L400 176 L30 176 Z"/>
+          <path class="ln thin" pathLength="1" d="M70 176 L70 300 M360 176 L360 300 M58 300 L82 300 M348 300 L372 300"/>
+          <path class="ln thin" pathLength="1" d="M190 176 L190 270 L176 290 M190 270 L204 290 M184 270 L196 270"/>
+          <path class="ln" pathLength="1" d="M40 200 L390 200 L390 240 L40 240 Z"/>
+          <path class="ln thin" pathLength="1" d="M65 200 L65 240 M90 200 L90 240 M115 200 L115 240 M140 200 L140 240 M165 200 L165 240 M190 200 L190 240 M215 200 L215 240 M240 200 L240 240 M265 200 L265 240 M290 200 L290 240 M315 200 L315 240 M340 200 L340 240 M365 200 L365 240"/>
+          <rect class="wk" x="67" y="201" width="21" height="38" rx="2" style="--k:1.4s"/><rect class="wk" x="117" y="201" width="21" height="38" rx="2" style="--k:0s"/><rect class="wk" x="142" y="201" width="21" height="38" rx="2" style="--k:2.1s"/><rect class="wk" x="167" y="201" width="21" height="38" rx="2" style="--k:0.35s"/><rect class="wk" x="192" y="201" width="21" height="38" rx="2" style="--k:1.75s"/><rect class="wk" x="217" y="201" width="21" height="38" rx="2" style="--k:0.7s"/><rect class="wk" x="242" y="201" width="21" height="38" rx="2" style="--k:1.05s"/><rect class="wk" x="267" y="201" width="21" height="38" rx="2" style="--k:2.45s"/><rect class="wk" x="292" y="201" width="21" height="38" rx="2" style="--k:1.4s"/><rect class="wk" x="342" y="201" width="21" height="38" rx="2" style="--k:0.7s"/>
+          <g class="fl"><rect class="bk" x="58" y="200" width="14" height="24" rx="2"/><rect class="bk on" style="--k:1.92s" x="83" y="200" width="14" height="24" rx="2"/><rect class="bk on" style="--k:0.52s" x="133" y="200" width="14" height="24" rx="2"/>
+            <rect class="bk" x="158" y="200" width="14" height="24" rx="2"/><rect class="bk" x="183" y="200" width="14" height="24" rx="2"/><rect class="bk on" style="--k:1.22s" x="233" y="200" width="14" height="24" rx="2"/>
+            <rect class="bk" x="258" y="200" width="14" height="24" rx="2"/><rect class="bk on" style="--k:2.27s" x="308" y="200" width="14" height="24" rx="2"/><rect class="bk" x="333" y="200" width="14" height="24" rx="2"/>
+            <rect class="bk" x="358" y="200" width="14" height="24" rx="2"/></g>
+          <g class="emit" transform="translate(220 40)"><text style="--x:-140px;--y:-180px;--r:-20deg;--dl:0s;font-size:38px">♪</text><text style="--x:120px;--y:-200px;--r:20deg;--dl:0.7s;font-size:44px">♫</text><text style="--x:10px;--y:-260px;--r:-8deg;--dl:1.4s;font-size:34px">♩</text><text style="--x:190px;--y:-120px;--r:25deg;--dl:2.1s;font-size:40px">♬</text><text style="--x:-60px;--y:-240px;--r:-12deg;--dl:2.8s;font-size:36px">♪</text></g>
+        </svg>
+      </div>
+      <div class="txt">
+        <div class="kicker a left" style="--d:.4s">Apresentação</div>
+        <div class="call a left" style="--d:.7s">Com vocês, os nossos</div>
+        <h2 class="a up" style="--d:1s"><span class="gold">Alunos<br>de Piano</span></h2>
+        <div class="line"></div>
+        <p class="a fade" style="--d:1.8s">Cada tecla, um ano de dedicação. Talentos que crescem nota por nota.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== SLIDE 6 · ORQUESTRA JÔNICE TRISTÃO ====== -->
+  <section class="slide" id="s6" data-name="Orquestra Jônice Tristão">
+    <div class="perf">
+      <div class="art">
+        <div class="num a fade" style="--d:.3s">03</div>
+        <div class="halo"></div><div class="circle a zoom" style="--d:.2s"></div><div class="circle c2"></div>
+        <!-- violino + arco -->
+        <svg class="inst" viewBox="0 0 260 440">
+          <path class="ln" pathLength="1" d="M120 430 C70 430 52 396 62 368 C68 352 80 346 80 334 C80 322 66 316 64 300 C60 266 84 246 120 246 C156 246 180 266 176 300 C174 316 160 322 160 334 C160 346 172 352 178 368 C188 396 170 430 120 430 Z"/>
+          <path class="ln thin" pathLength="1" d="M96 312 C88 324 102 340 94 352 M144 312 C152 324 138 340 146 352"/>
+          <path class="ln" pathLength="1" d="M112 252 L112 80 L128 80 L128 252"/>
+          <path class="ln" pathLength="1" d="M112 80 L110 48 C104 40 106 22 120 22 C134 22 134 36 126 40 C120 42 118 34 122 32"/>
+          <g class="vib"><path class="ln thin" pathLength="1" d="M116 84 L116 392 M119 84 L119 392 M122 84 L122 392 M125 84 L125 392"/></g>
+          <path class="ln" pathLength="1" d="M102 380 L138 380 M108 392 L132 392 L130 420 L110 420 Z"/>
+          <g class="bow"><path class="ln" pathLength="1" d="M20 60 L236 400 M30 56 L28 70 M232 404 L244 396"/>
+          <path class="ln thin" pathLength="1" d="M26 58 L238 396"/></g>
+          <g class="emit" transform="translate(120 330)"><text style="--x:-170px;--y:-150px;--r:-25deg;--dl:0s;font-size:36px">♪</text><text style="--x:150px;--y:-200px;--r:20deg;--dl:0.6s;font-size:42px">♫</text><text style="--x:-110px;--y:-280px;--r:-10deg;--dl:1.2s;font-size:32px">♩</text><text style="--x:170px;--y:-80px;--r:25deg;--dl:1.8s;font-size:38px">♬</text><text style="--x:40px;--y:-300px;--r:10deg;--dl:2.4s;font-size:34px">♪</text></g>
+        </svg>
+      </div>
+      <div class="txt">
+        <div class="kicker a left" style="--d:.4s">Apresentação</div>
+        <div class="call a left" style="--d:.7s">É com grande alegria que chamamos a</div>
+        <h2 class="a up" style="--d:1s"><span class="gold">Orquestra<br>Jônice Tristão</span></h2>
+        <div class="line"></div>
+        <p class="a fade" style="--d:1.8s">Cordas que emocionam e encantam, celebrando a magia do Natal.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== SLIDE 7 · ORQUESTRA DE SOPROS ====== -->
+  <section class="slide" id="s7" data-name="Orquestra de Sopros">
+    <div class="perf">
+      <div class="art">
+        <div class="num a fade" style="--d:.3s">04</div>
+        <div class="halo"></div><div class="circle a zoom" style="--d:.2s"></div><div class="circle c2"></div>
+        <!-- trompete -->
+        <svg class="inst wide" viewBox="0 0 420 200">
+          <path class="ln" pathLength="1" d="M22 86 L8 80 L8 112 L22 106 Z"/>
+          <path class="ln" pathLength="1" d="M22 92 L270 92 M22 100 L270 100"/>
+          <g class="bell"><path class="ln" pathLength="1" d="M270 88 L300 86 Q360 80 410 30 L410 162 Q360 112 300 106 L270 104 Z"/></g>
+          <path class="ln" pathLength="1" d="M90 100 L90 140 Q90 160 112 160 L250 160 Q272 160 272 140 L272 104"/>
+          <path class="ln" pathLength="1" d="M60 92 L60 60 Q60 44 78 44 L120 44"/>
+          <path class="ln" pathLength="1" d="M140 60 L140 140 M175 60 L175 140 M210 60 L210 140"/>
+          <path class="ln" pathLength="1" d="M132 60 L148 60 M167 60 L183 60 M202 60 L218 60"/>
+          <g class="valve" style="--vd:0s"><circle class="ln" pathLength="1" cx="140" cy="44" r="10"/><path class="ln thin" pathLength="1" d="M140 54 L140 60"/></g><g class="valve" style="--vd:0.5s"><circle class="ln" pathLength="1" cx="175" cy="44" r="10"/><path class="ln thin" pathLength="1" d="M175 54 L175 60"/></g><g class="valve" style="--vd:1.0s"><circle class="ln" pathLength="1" cx="210" cy="44" r="10"/><path class="ln thin" pathLength="1" d="M210 54 L210 60"/></g>
+          <path class="ln thin" pathLength="1" d="M392 40 Q378 96 392 152"/>
+          <g class="emit" transform="translate(395 96)"><text style="--x:40px;--y:-190px;--r:15deg;--dl:0s;font-size:40px">♪</text><text style="--x:70px;--y:-120px;--r:20deg;--dl:0.5s;font-size:46px">♫</text><text style="--x:-30px;--y:-230px;--r:-10deg;--dl:1s;font-size:34px">♩</text><text style="--x:60px;--y:120px;--r:25deg;--dl:1.5s;font-size:40px">♬</text><text style="--x:10px;--y:-150px;--r:10deg;--dl:2s;font-size:36px">♪</text><text style="--x:50px;--y:170px;--r:-15deg;--dl:2.5s;font-size:42px">♫</text></g>
+        </svg>
+      </div>
+      <div class="txt">
+        <div class="kicker a left" style="--d:.4s">Apresentação</div>
+        <div class="call a left" style="--d:.7s">Para encerrar com brilho, a</div>
+        <h2 class="a up" style="--d:1s"><span class="gold">Orquestra<br>de Sopros</span></h2>
+        <div class="line"></div>
+        <p class="a fade" style="--d:1.8s">Metais e madeiras em harmonia, no som vibrante e festivo do Natal.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== SLIDE 8 · AGRADECIMENTO ====== -->
+  <section class="slide" id="s8" data-name="Agradecimento">
+    <div class="center">
+      <div class="kicker a spread" style="--d:.2s">Com todo o nosso carinho</div>
+      <h2 class="a blur" style="--d:.5s;margin-top:24px"><span class="gold">Gratidão</span></h2>
+      <div class="divider a fade" style="--d:1s;margin-top:26px"><i style="--d:1s"></i><b></b><i style="--d:1s"></i></div>
+      <div class="cards">
+        <div class="card a left" style="--d:1.3s;--sd:3s">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div>
+          <h3>Pais e Familiares</h3>
+          <p>Obrigado por confiarem a nós o sonho dos seus filhos, por cada incentivo, cada carona e cada aplauso. Este palco também é de vocês.</p>
+        </div>
+        <div class="card a right" style="--d:1.6s;--sd:4s">
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 14.4c.6-.3 1.3-.4 2-.4 2.5 0 4.5 2 4.5 4.5"/></svg></div>
+          <h3>Equipe do Instituto</h3>
+          <p>Professores, coordenação e colaboradores: obrigado pela dedicação e pelo amor em cada aula, ensaio e conquista.</p>
+        </div>
+      </div>
+      <div class="year a up" style="--d:2.2s">Por mais um ano de música, aprendizado e transformação.</div>
+    </div>
+  </section>
+
+  <!-- ====== SLIDE 9 · BOA NOITE ====== -->
+  <section class="slide" id="s9" data-name="Encerramento">
+    <div class="center">
+      <img class="logo a down" style="--d:.2s" src="assets/logo-branco.png" alt="">
+      <div class="gn a fade" style="--d:.6s">Boa noite e um</div>
+      <h2 class="a blur" style="--d:.9s"><span class="gold">Feliz Natal</span></h2>
+      <div class="wish a spread" style="--d:1.6s"><span class="gold">E UM PRÓSPERO 2027</span></div>
+      <div class="thanks a up" style="--d:2s">Obrigado pela presença! Até o próximo espetáculo.</div>
+    </div>
+    <div class="sponsors a" style="--d:2.4s"><img src="assets/apoiadores.jpg" alt=""></div>
+  </section>
+
+</div>
+</div>
+
+<div id="ui">
+  <button class="fs" id="fsBtn">⛶ TELA CHEIA (F)</button>
+  <div id="dots"></div>
+  <div class="hint">→ / Espaço: avançar · ←: voltar · F: tela cheia<br>P: pausar vídeo · N: próximo vídeo · Home: capa</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../shared/rt.js"></script>
+<script>
+/* ==========================================================
+   CONFIG — edite aqui
+   ========================================================== */
+const CONFIG = {
+  // Nome do(a) Presidente (deixe vazio para mostrar só "Instituto Cultural das Montanhas")
+  presidente: "Marcelo Dutra Coutinho",
+  // Vídeos do slide 2, tocados em sequência. Coloque os arquivos na pasta videos/
+  videos: [
+    { src: "videos/01.mp4", titulo: "LICC" },
+    { src: "videos/02.mp4", titulo: "Grupo Tristão" },
+    { src: "videos/03.mp4", titulo: "" },
+  ],
+  // Ao terminar o último vídeo, avança sozinho para o slide 3?
+  avancarAposVideos: false,
+};
+
+/* ---------- Escala 1920x1080 para qualquer tela ---------- */
+const stage = document.getElementById('stage');
+function fit(){ const s = Math.min(innerWidth/1920, innerHeight/1080); stage.style.transform = `scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+/* ---------- Presidente ---------- */
+if (CONFIG.presidente.trim()) {
+  const el = document.getElementById('presName');
+  el.textContent = CONFIG.presidente;
+  el.parentNode.firstChild.textContent = 'Com a palavra, o Presidente do Instituto Cultural das Montanhas,';
+}
+
+/* ---------- Navegação ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+const dots=document.getElementById('dots');
+slides.forEach((s,i)=>{ const b=document.createElement('button'); b.className='dot'; b.title=(i+1)+' · '+s.dataset.name;
+  b.onclick=()=>go(i); dots.appendChild(b); });
+let cur=-1;
+function go(i){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  if(i===cur) return;
+  const prev=slides[cur];
+  if(prev){ prev.classList.remove('active'); prev.classList.add('leaving'); setTimeout(()=>prev.classList.remove('leaving'),1200); }
+  // reinicia animações de entrada
+  const s=slides[i]; s.classList.remove('active'); void s.offsetWidth; s.classList.add('active');
+  cur=i;
+  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+  document.getElementById('progress').style.width=(i/(slides.length-1)*100)+'%';
+  history.replaceState(null,'','#'+(i+1));
+  onEnter(s.id); burst();
+  if(window.RT) RT.send('status',{alvo:'apresentacao',slide:i});
+}
+function next(){ go(cur+1) } function prev(){ go(cur-1) }
+
+addEventListener('keydown',e=>{
+  const k=e.key;
+  if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(k)){ e.preventDefault(); next(); }
+  else if(['ArrowLeft','PageUp','ArrowUp','Backspace'].includes(k)){ e.preventDefault(); prev(); }
+  else if(k==='Home') go(0);
+  else if(k==='End') go(slides.length-1);
+  else if(k==='f'||k==='F') toggleFS();
+  else if(k==='p'||k==='P') togglePlay();
+  else if(k==='n'||k==='N') nextVideo();
+  else if(/^[1-9]$/.test(k)) go(+k-1);
+});
+stage.addEventListener('click',e=>{
+  if(e.target.closest('#s2 .wrap')) return; // cliques no vídeo não trocam slide
+  next();
+});
+stage.addEventListener('contextmenu',e=>{e.preventDefault();prev();});
+
+function toggleFS(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+document.getElementById('fsBtn').onclick=e=>{e.stopPropagation();toggleFS();};
+
+/* UI que aparece ao mover o mouse */
+const ui=document.getElementById('ui'); let uiT;
+addEventListener('mousemove',()=>{ ui.classList.add('show'); document.body.classList.remove('hide-cursor');
+  clearTimeout(uiT); uiT=setTimeout(()=>{ui.classList.remove('show');document.body.classList.add('hide-cursor')},2500); });
+
+/* ---------- Vídeos (slide 2) ---------- */
+const vid=document.getElementById('vid'), vTag=document.getElementById('vidTag'),
+      vStart=document.getElementById('vidStart'), vEmpty=document.getElementById('vidEmpty'), vCurtain=document.getElementById('vidCurtain');
+let playlist=[...CONFIG.videos], vi=0, failed=0;
+
+function loadVideo(i){
+  vi=i; const item=playlist[i]; if(!item) return finishVideos();
+  vEmpty.classList.add('hidden');
+  vid.src=item.src; vid.load();
+  vTag.textContent=item.titulo||''; vTag.classList.toggle('hide',!item.titulo);
+  if(slides[cur]?.id==='s2') tryPlay();
+}
+function tryPlay(){
+  const p=vid.play();
+  if(p) p.then(()=>{vStart.classList.add('hidden'); setTimeout(()=>vTag.classList.add('hide'),5000);})
+         .catch(err=>{ if(err.name==='NotAllowedError') vStart.classList.remove('hidden'); });
+}
+vid.addEventListener('error',()=>{
+  // arquivo não encontrado: remove da lista e tenta o próximo
+  playlist.splice(vi,1);
+  if(playlist.length===0){ vEmpty.classList.remove('hidden'); return; }
+  if(vi<playlist.length) loadVideo(vi); else finishVideos();
+});
+vid.addEventListener('ended',()=>{
+  if(vi<playlist.length-1){ vCurtain.classList.add('on'); setTimeout(()=>{ loadVideo(vi+1); vCurtain.classList.remove('on'); },800); }
+  else finishVideos();
+});
+function finishVideos(){ if(CONFIG.avancarAposVideos && slides[cur]?.id==='s2') next(); }
+function togglePlay(){ if(slides[cur]?.id!=='s2') return; if(vid.paused) tryPlay(); else vid.pause(); }
+function nextVideo(){ if(slides[cur]?.id!=='s2') return; if(vi<playlist.length-1) loadVideo(vi+1); }
+vStart.onclick=()=>tryPlay();
+vid.onclick=()=>togglePlay();
+document.getElementById('vidPick').addEventListener('change',e=>{
+  const files=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name));
+  if(!files.length) return;
+  playlist=files.map(f=>({src:URL.createObjectURL(f),titulo:''}));
+  loadVideo(0); tryPlay();
+});
+loadVideo(0);
+
+function onEnter(id){
+  if(id==='s2'){ if(playlist.length){ if(vid.ended) loadVideo(0); setTimeout(tryPlay,900);} }
+  else if(!vid.paused) vid.pause();
+}
+
+/* ---------- Notas musicais subindo ---------- */
+const notesEl=document.getElementById('notes'); const glyphs=['♪','♫','♩','♬','𝄞'];
+function spawnNote(){
+  const n=document.createElement('div'); n.className='note';
+  n.textContent=glyphs[Math.random()*glyphs.length|0];
+  n.style.left=(Math.random()*100)+'%'; n.style.fontSize=(22+Math.random()*48)+'px';
+  n.style.setProperty('--dx',(Math.random()*300-150)+'px'); n.style.setProperty('--rot',(Math.random()*80-40)+'deg');
+  n.style.animationDuration=(14+Math.random()*12)+'s';
+  notesEl.appendChild(n); setTimeout(()=>n.remove(),27000);
+}
+setInterval(spawnNote,1400); for(let i=0;i<4;i++) setTimeout(spawnNote,i*300);
+
+/* ---------- Partículas douradas (canvas) ---------- */
+const cv=document.getElementById('fx'), ctx=cv.getContext('2d'); const W=1920,H=1080;
+const parts=[]; const sparks=[];
+for(let i=0;i<140;i++) parts.push(newDust(true));
+function newDust(init){ return {x:Math.random()*W, y:init?Math.random()*H:H+20, r:Math.random()*2.2+.4, vy:-(Math.random()*.45+.12),
+  vx:(Math.random()-.5)*.25, a:Math.random()*.7+.2, t:Math.random()*6.28, ts:Math.random()*.04+.01}; }
+function burst(){ // explosão de brilhos na troca de slide
+  for(let i=0;i<70;i++){ const ang=Math.random()*6.28, sp=Math.random()*9+2;
+    sparks.push({x:W/2+(Math.random()-.5)*600,y:H/2+(Math.random()-.5)*300,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp-2,life:1,r:Math.random()*2.5+1}); }
+}
+function star(x,y,r,a){ ctx.globalAlpha=a; ctx.beginPath();
+  ctx.moveTo(x,y-r*3);ctx.lineTo(x+r*.6,y-r*.6);ctx.lineTo(x+r*3,y);ctx.lineTo(x+r*.6,y+r*.6);
+  ctx.lineTo(x,y+r*3);ctx.lineTo(x-r*.6,y+r*.6);ctx.lineTo(x-r*3,y);ctx.lineTo(x-r*.6,y-r*.6);ctx.closePath();ctx.fill(); }
+function loop(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#f3d593'; ctx.shadowColor='#e3c27e'; ctx.shadowBlur=8;
+  for(const p of parts){
+    p.x+=p.vx; p.y+=p.vy; p.t+=p.ts;
+    if(p.y<-20){ Object.assign(p,newDust(false)); }
+    const a=p.a*(0.55+0.45*Math.sin(p.t));
+    if(p.r>2.3) star(p.x,p.y,p.r*.7,a); else { ctx.globalAlpha=a; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.28); ctx.fill(); }
+  }
+  for(let i=sparks.length-1;i>=0;i--){ const s=sparks[i];
+    s.x+=s.vx; s.y+=s.vy; s.vx*=.96; s.vy=s.vy*.96+.06; s.life-=.012;
+    if(s.life<=0){ sparks.splice(i,1); continue; }
+    star(s.x,s.y,s.r*.8,s.life*.9);
+  }
+  ctx.globalAlpha=1; requestAnimationFrame(loop);
+}
+loop();
+
+/* ---------- Capa em loop: reinicia a animação a cada 40s enquanto estiver na capa ---------- */
+setInterval(()=>{ if(slides[cur]?.id==='s1'){ const s=slides[0]; s.classList.remove('active'); void s.offsetWidth; s.classList.add('active'); burst(); } },40000);
+slides[0].classList.add('loopcycle');
+
+/* ---------- Controle remoto (app no celular) ---------- */
+if(window.RT){
+  RT.presenca({id:'apresentacao-'+Math.random().toString(36).slice(2,7),tipo:'apresentacao'});
+  const rep=()=>RT.send('status',{alvo:'apresentacao',slide:cur,video:{tocando:!vid.paused,indice:vi,total:playlist.length,titulo:(playlist[vi]||{}).titulo||''}});
+  RT.on('cmd',c=>{
+    if(c.alvo!=='apresentacao') return;
+    if(c.acao==='ir') go(+c.slide);
+    else if(c.acao==='proximo') next();
+    else if(c.acao==='anterior') prev();
+    else if(c.acao==='video-play'){ if(slides[cur].id!=='s2') go(1); else tryPlay(); }
+    else if(c.acao==='video-pause') vid.pause();
+    else if(c.acao==='video-proximo') nextVideo();
+    else if(c.acao==='video-reiniciar'){ loadVideo(0); }
+    else if(c.acao==='tela-cheia') toggleFS();
+    setTimeout(rep,300);
+  });
+  RT.on('pergunta',rep);
+  RT.on('_conectado',rep);
+  vid.addEventListener('play',rep); vid.addEventListener('pause',rep);
+  RT.start();
+}
+
+/* ---------- Início ---------- */
+const startAt=parseInt((location.hash||'#1').slice(1))||1;
+go(startAt-1);
+</script>
+</body>
+</html>

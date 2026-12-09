@@ -1,0 +1,9 @@
+# referências e arquivos de trabalho (não publicar)
+modelo a se basear*.jpg
+logo ct das montanhas.PNG
+*.ico
+Publicacao do evento - arte.jpeg
+logo instituto.png
+# vídeos ficam só no PC do telão
+apresentacao/videos/*
+!apresentacao/videos/.gitkeep

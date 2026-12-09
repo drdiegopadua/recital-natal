@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overlay · Nome de quem fala</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  OVERLAY · Nome de quem fala (lower third) — fundo transparente, base 1920x1080
+  Parâmetros de URL:
+    ?nome=Marcelo%20Dutra%20Coutinho
+    ?cargo=Presidente
+    ?org=Instituto%20Cultural%20das%20Montanhas   (vazio = não mostra)
+    ?tempo=10    segundos na tela (0 = fica até mandar esconder)
+    ?demo=1  toca sozinho ao abrir (teste)
+    ?bg=1        fundo escuro de teste
+  Por código: window.mostrar() / window.esconder() / window.definir(nome,cargo,org)
+-->
+<style>
+:root{--gold:#e3c27e;--gold2:#f7e2ad;--gold3:#b8893d;
+  --goldgrad:linear-gradient(100deg,#9c6b25 0%,#e3c27e 22%,#fff3cf 38%,#e3c27e 52%,#a8752c 70%,#f2d796 86%,#b8893d 100%)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:transparent;overflow:hidden}
+body.bg{background:linear-gradient(135deg,#3a2a22,#16100c)}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;font-family:'Montserrat','Segoe UI',Arial,sans-serif}
+
+.lt{position:absolute;left:70px;bottom:90px;display:flex;align-items:stretch;visibility:hidden}
+.lt.in,.lt.out{visibility:visible}
+.accent{width:10px;background:var(--goldgrad);background-size:100% 200%;border-radius:4px;transform:scaleY(0);transform-origin:bottom;
+  box-shadow:0 0 20px rgba(227,194,126,.6)}
+.bars{display:flex;flex-direction:column;align-items:flex-start;margin-left:8px}
+.bar{position:relative;overflow:hidden;transform-origin:left center;transform:scaleX(0)}
+.bar > span{display:block;opacity:0;transform:translateX(-30px)}
+.bar::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,245,215,.35) 50%,transparent 65%);transform:translateX(-130%)}
+
+.name{background:linear-gradient(100deg,rgba(43,10,16,.97),rgba(28,6,10,.94));padding:16px 64px 12px 30px;
+  border-top:1.5px solid rgba(227,194,126,.6);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.name span{font-family:'Marcellus',Georgia,serif;font-size:64px;line-height:1.05;letter-spacing:.01em;
+  background:var(--goldgrad);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.role{background:var(--goldgrad);background-size:200% 100%;padding:11px 34px 11px 30px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.role span{font-weight:800;font-size:24px;letter-spacing:.2em;text-transform:uppercase;color:#2b0a10}
+.role span em{font-style:normal;font-weight:600;letter-spacing:.08em;text-transform:none;opacity:.85}
+
+@keyframes shimmer{0%{background-position:0% 50%}100%{background-position:250% 50%}}
+
+/* ENTRADA */
+.lt.in .accent{animation:grow .5s cubic-bezier(.7,0,.2,1) forwards}
+.lt.in .bar{animation:wipeIn .65s cubic-bezier(.7,0,.2,1) forwards}
+.lt.in .name{animation-delay:.25s}.lt.in .role{animation-delay:.4s}
+.lt.in .name > span{animation:textIn .6s cubic-bezier(.2,.8,.2,1) .7s forwards, shimmer 6s linear infinite}
+.lt.in .role > span{animation:textIn .6s cubic-bezier(.2,.8,.2,1) .85s forwards}
+.lt.in .bar::after{animation:sweep 1.4s ease 1.3s}
+@keyframes grow{to{transform:scaleY(1)}}
+@keyframes wipeIn{to{transform:scaleX(1)}}
+@keyframes textIn{to{opacity:1;transform:none}}
+@keyframes sweep{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
+
+/* SAÍDA */
+.lt.out .accent{transform:scaleY(1);animation:shrink .45s cubic-bezier(.7,0,.3,1) .5s forwards}
+.lt.out .bar{transform:scaleX(1);animation:wipeOut .5s cubic-bezier(.7,0,.3,1) forwards}
+.lt.out .role{animation-delay:.15s}.lt.out .name{animation-delay:.25s}
+.lt.out .bar > span{opacity:1;transform:none;animation:textOut .3s ease forwards}
+@keyframes shrink{to{transform:scaleY(0)}}
+@keyframes wipeOut{to{transform:scaleX(0)}}
+@keyframes textOut{to{opacity:0;transform:translateX(30px)}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="lt" id="lt">
+    <div class="accent"></div>
+    <div class="bars">
+      <div class="bar name"><span id="nome"></span></div>
+      <div class="bar role"><span id="cargo"></span></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../shared/rt.js"></script>
+<script src="../shared/overlay-link.js"></script>
+<script>
+const P=new URLSearchParams(location.search);
+if(P.get('bg')==='1') document.body.classList.add('bg');
+const TEMPO=(P.has('tempo')?+P.get('tempo'):10)*1000;
+
+const stage=document.getElementById('stage');
+function fit(){ stage.style.transform=`scale(${Math.min(innerWidth/1920,innerHeight/1080)})`; }
+addEventListener('resize',fit); fit();
+
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function definir(nome,cargo,org){
+  document.getElementById('nome').textContent=nome;
+  document.getElementById('cargo').innerHTML=esc(cargo)+(org?` <em>· ${esc(org)}</em>`:'');
+}
+definir(P.get('nome')||'Marcelo Dutra Coutinho', P.get('cargo')||'Presidente',
+        P.has('org')?P.get('org'):'Instituto Cultural das Montanhas');
+
+const lt=document.getElementById('lt'); let timer;
+function mostrar(){ clearTimeout(timer); lt.classList.remove('out'); void lt.offsetWidth; lt.classList.add('in');
+  if(TEMPO>0) timer=setTimeout(esconder,TEMPO); }
+function esconder(){ clearTimeout(timer); if(!lt.classList.contains('in')) return;
+  lt.classList.remove('in'); void lt.offsetWidth; lt.classList.add('out'); timer=setTimeout(()=>lt.classList.remove('out'),1100); }
+window.mostrar=mostrar; window.esconder=esconder; window.definir=definir;
+if(P.get('demo')==='1') setTimeout(mostrar,800);
+ligarOverlay('nome',{mostrar:d=>{ if(d.nome) definir(d.nome,d.cargo||'',d.org||''); mostrar(); },esconder,visivel:()=>lt.classList.contains('in')});
+</script>
+</body>
+</html>

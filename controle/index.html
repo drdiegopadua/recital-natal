@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1c060a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Controle Recital">
+<title>Controle · Recital de Natal</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12040a;--card:#220810;--card2:#2d0b14;--line:rgba(227,194,126,.28);--gold:#e3c27e;--gold2:#f7e2ad;--gold3:#b8893d;
+  --txt:#f5ead2;--mut:#bfae92;--ok:#3ccf7a;--red:#e2384d;
+  --goldgrad:linear-gradient(100deg,#b8893d,#f2d796 45%,#e3c27e 60%,#b8893d)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{font-family:'Montserrat',system-ui,sans-serif;color:var(--txt);min-height:100vh;
+  background:radial-gradient(ellipse 120% 60% at 50% 0%,#3a0d17 0%,var(--bg) 60%);
+  padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 30px);user-select:none}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+input{font-family:inherit}
+
+header{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+header img{height:40px}
+header h1{font-family:'Marcellus',serif;font-weight:400;font-size:21px;line-height:1.1;flex:1}
+header h1 small{display:block;font-family:'Montserrat';font-size:10.5px;letter-spacing:.22em;color:var(--gold);font-weight:700;text-transform:uppercase}
+.conn{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.08em;padding:7px 11px;border-radius:30px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);white-space:nowrap}
+.conn i{width:9px;height:9px;border-radius:50%;background:#888}
+.conn.online i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.conn.offline i{background:var(--red);box-shadow:0 0 8px var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+
+.devices{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.dev{font-size:11px;font-weight:600;padding:6px 10px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:var(--mut);display:flex;align-items:center;gap:6px}
+.dev i{width:7px;height:7px;border-radius:50%;background:#555}
+.dev.on{color:var(--txt);border-color:rgba(60,207,122,.4)}
+.dev.on i{background:var(--ok);box-shadow:0 0 6px var(--ok)}
+
+.tabs{display:flex;gap:6px;background:rgba(0,0,0,.35);padding:5px;border-radius:16px;margin-bottom:14px;border:1px solid var(--line);position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:10;backdrop-filter:blur(10px)}
+.tabs button{flex:1;padding:12px 6px;border-radius:12px;font-weight:700;font-size:13px;letter-spacing:.06em;background:transparent;color:var(--mut)}
+.tabs button.on{background:var(--goldgrad);color:#2b0a10}
+.page{display:none}.page.on{display:block}
+
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card h2{font-family:'Marcellus',serif;font-weight:400;font-size:20px;color:var(--gold2);display:flex;align-items:center;gap:10px}
+.card h2 .badge{margin-left:auto}
+.card p.desc{font-size:12.5px;color:var(--mut);margin-top:5px;line-height:1.45}
+.kick{font-size:10.5px;font-weight:700;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+
+/* agora no telão */
+.now{text-align:center;padding:6px 0 14px}
+.now .n{font-family:'Marcellus',serif;font-size:15px;color:var(--gold)}
+.now .t{font-family:'Marcellus',serif;font-size:28px;line-height:1.15;margin-top:2px;background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+.btn{padding:16px 12px;border-radius:14px;font-weight:700;font-size:15px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);transition:transform .1s, background .2s}
+.btn:active{transform:scale(.96)}
+.btn.gold{background:var(--goldgrad);color:#2b0a10;border:0;box-shadow:0 6px 20px rgba(227,194,126,.25)}
+.btn.big{padding:22px 12px;font-size:17px}
+.btn.red{background:rgba(226,56,77,.16);border-color:rgba(226,56,77,.5);color:#ffb3bd}
+.btn.sm{padding:10px 12px;font-size:13px;border-radius:11px}
+.row{display:flex;gap:8px;margin-top:12px}
+.row > *{flex:1}
+
+.slides{display:grid;grid-template-columns:1fr;gap:7px;margin-top:4px}
+.sl{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);text-align:left;font-size:14.5px;font-weight:600}
+.sl b{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;border:1px solid var(--line);color:var(--gold);flex:none}
+.sl small{display:block;font-size:11px;color:var(--mut);font-weight:500;margin-top:2px}
+.sl.on{background:linear-gradient(100deg,rgba(227,194,126,.25),rgba(227,194,126,.06));border-color:var(--gold)}
+.sl.on b{background:var(--gold);color:#2b0a10}
+.videos{display:none}
+.videos.show{display:block}
+
+.badge{font-size:10.5px;font-weight:800;letter-spacing:.12em;padding:5px 9px;border-radius:20px;background:rgba(255,255,255,.07);color:var(--mut);font-family:'Montserrat'}
+.badge.live{background:var(--red);color:#fff;box-shadow:0 0 12px rgba(226,56,77,.6);animation:blink 1.4s infinite}
+
+.link{margin-top:12px;background:rgba(0,0,0,.3);border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
+.link code{display:block;font-size:11.5px;color:var(--gold2);word-break:break-all;line-height:1.4;user-select:all}
+.link .row{margin-top:8px}
+
+.field{margin-top:10px}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--gold);margin-bottom:5px;text-transform:uppercase}
+.field input{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--txt);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;padding:8px 12px;border-radius:20px;background:rgba(227,194,126,.12);border:1px solid var(--line);color:var(--gold2)}
+
+.switch{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13px;color:var(--mut);line-height:1.35}
+.switch input{display:none}
+.switch span.s{width:46px;height:27px;border-radius:20px;background:#444;position:relative;flex:none;transition:.2s}
+.switch span.s::after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked + span.s{background:var(--gold3)}
+.switch input:checked + span.s::after{left:22px}
+
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,30px);opacity:0;background:var(--goldgrad);color:#2b0a10;
+  font-weight:700;font-size:14px;padding:12px 20px;border-radius:30px;transition:.3s;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.5);white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.help{font-size:12.5px;color:var(--mut);line-height:1.55}
+.help b{color:var(--gold2)}
+.help ol{padding-left:18px;margin-top:6px}
+.help li{margin-bottom:6px}
+</style>
+</head>
+<body>
+
+<header>
+  <img src="../apresentacao/assets/logo-dourado.png" alt="">
+  <h1><small>Controle</small>Recital de Natal</h1>
+  <div class="conn" id="conn"><i></i><span>CONECTANDO</span></div>
+</header>
+
+<div class="devices" id="devices"></div>
+
+<nav class="tabs">
+  <button class="on" data-p="pTelao">TELÃO</button>
+  <button data-p="pLive">LIVE</button>
+  <button data-p="pLinks">LINKS</button>
+</nav>
+
+<!-- ================= TELÃO ================= -->
+<section class="page on" id="pTelao">
+  <div class="card">
+    <div class="now"><div class="kick">No telão agora</div><div class="n" id="nowN">—</div><div class="t" id="nowT">Aguardando o telão…</div></div>
+    <div class="nav">
+      <button class="btn big" id="bPrev">◀ Voltar</button>
+      <button class="btn gold big" id="bNext">Avançar ▶</button>
+    </div>
+    <div class="videos" id="videos">
+      <div class="row">
+        <button class="btn sm" data-cmd="video-play">▶ Tocar</button>
+        <button class="btn sm" data-cmd="video-pause">⏸ Pausar</button>
+        <button class="btn sm" data-cmd="video-proximo">⏭ Próximo</button>
+      </div>
+      <p class="desc" id="vidInfo" style="text-align:center;margin-top:8px"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="kick" style="margin-bottom:10px">Ir direto para</div>
+    <div class="slides" id="slides"></div>
+    <label class="switch"><input type="checkbox" id="autoNome"><span class="s"></span>
+      <span>Ao ir para a <b>Abertura oficial</b>, mostrar também o nome do presidente na live</span></label>
+  </div>
+</section>
+
+<!-- ================= LIVE (overlays) ================= -->
+<section class="page" id="pLive">
+  <div id="ovCards"></div>
+  <button class="btn red" style="width:100%" id="hideAll">Esconder todos os overlays</button>
+</section>
+
+<!-- ================= LINKS ================= -->
+<section class="page" id="pLinks">
+  <div class="card">
+    <h2>Links dos overlays</h2>
+    <p class="desc">Copie cada link e cole no LiveNow como overlay de página web (URL). Todos têm fundo transparente e ficam invisíveis até você mandar mostrar por aqui.</p>
+    <div id="linkList"></div>
+  </div>
+  <div class="card">
+    <h2>Apresentação (telão)</h2>
+    <p class="desc">Abra no PC do telão. Para os vídeos institucionais, use o arquivo local <b>apresentacao\index.html</b> da pasta do evento (os vídeos ficam na pasta <b>videos</b>). O link abaixo funciona igual, mas sem os vídeos da pasta.</p>
+    <div class="link"><code id="lnkApres"></code><div class="row"><button class="btn sm gold" data-copy="lnkApres">Copiar</button><button class="btn sm" data-open="lnkApres">Abrir</button></div></div>
+  </div>
+  <div class="card help">
+    <h2 style="margin-bottom:6px">Como usar</h2>
+    <ol>
+      <li>No PC, abra a apresentação e aperte <b>F</b> (tela cheia). Clique uma vez na tela para liberar o som dos vídeos.</li>
+      <li>No LiveNow, adicione cada overlay pelo link.</li>
+      <li>Aqui, a bolinha verde em cima mostra o que está conectado: <b>Telão</b> e cada overlay.</li>
+      <li>Na aba <b>LIVE</b>, toque <b>Mostrar</b> e <b>Esconder</b>. O selo <b>NO AR</b> confirma que apareceu na transmissão.</li>
+    </ol>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../shared/rt.js"></script>
+<script>
+const SLIDES=[
+  ['Capa','Loop de espera'],['Vídeos institucionais','LICC · Grupo Tristão'],['Abertura oficial','Presidente do Instituto'],
+  ['Orquestra de Viola','Apresentação 01'],['Alunos de Piano','Apresentação 02'],['Orquestra Jônice Tristão','Apresentação 03'],
+  ['Orquestra de Sopros','Apresentação 04'],['Agradecimento','Pais, familiares e equipe'],['Encerramento','Boa noite e Feliz Natal']];
+const OVERLAYS=[
+  {id:'logo', nome:'Logo fixa no canto', arq:'logo-canto.html', desc:'Logo do instituto no canto superior direito. Fica fixa até esconder.', fixa:true},
+  {id:'dados', nome:'Dados do evento', arq:'dados-evento.html', desc:'Recital de Natal · orquestras de Viola, Sopros, Cordas e Piano. Sai sozinho em 12 s.'},
+  {id:'instagram', nome:'Instagram + Site', arq:'instagram-site.html', desc:'@institutodasmontanhas e depois o site. Cerca de 16 s, sai sozinho.'},
+  {id:'nome', nome:'Nome de quem fala', arq:'nome-orador.html', desc:'Letreiro com nome e cargo. Sai sozinho em 10 s.', nomeForm:true},
+];
+const PRESETS=[{nome:'Marcelo Dutra Coutinho',cargo:'Presidente',org:'Instituto Cultural das Montanhas'}];
+
+const $=s=>document.querySelector(s);
+const salaQ=RT.sala!=='recital-natal-2026'?('?sala='+encodeURIComponent(RT.sala)):'';
+const urlOf=rel=>new URL(rel,location.href).href.split('#')[0];
+
+/* ---------- estado ---------- */
+const store=JSON.parse(localStorage.getItem('recital.ctrl')||'{}');
+const estado={slide:null, desejado:Object.assign({logo:false},store.desejado||{}), visivel:{}, nome:store.nome||PRESETS[0]};
+$('#autoNome').checked=!!store.autoNome;
+function salvar(){ localStorage.setItem('recital.ctrl',JSON.stringify({desejado:estado.desejado,nome:estado.nome,autoNome:$('#autoNome').checked})); }
+$('#autoNome').onchange=salvar;
+
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),1600); }
+function tap(){ if(navigator.vibrate) navigator.vibrate(12); }
+
+/* ---------- abas ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));
+  scrollTo({top:0,behavior:'smooth'});
+});
+
+/* ---------- telão ---------- */
+const cmdA=(acao,extra)=>{ tap(); RT.send('cmd',Object.assign({alvo:'apresentacao',acao},extra||{})); };
+$('#bPrev').onclick=()=>cmdA('anterior');
+$('#bNext').onclick=()=>{ cmdA('proximo'); autoAcoes(estado.slide==null?null:estado.slide+1); };
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>cmdA(b.dataset.cmd));
+$('#slides').innerHTML=SLIDES.map((s,i)=>`<button class="sl" data-i="${i}"><b>${i+1}</b><span>${s[0]}<small>${s[1]}</small></span></button>`).join('');
+document.querySelectorAll('.sl').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; cmdA('ir',{slide:i}); autoAcoes(i); });
+function autoAcoes(i){ if(i===2 && $('#autoNome').checked) setTimeout(()=>mostrarOv('nome'),2500); }
+function pintaSlide(i){
+  estado.slide=i;
+  $('#nowN').textContent=(i+1)+' de '+SLIDES.length; $('#nowT').textContent=SLIDES[i][0];
+  document.querySelectorAll('.sl').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+  $('#videos').classList.toggle('show',i===1);
+}
+
+/* ---------- overlays ---------- */
+function mostrarOv(id){
+  tap(); const d={};
+  if(id==='nome'){ estado.nome={nome:$('#fNome').value.trim(),cargo:$('#fCargo').value.trim(),org:$('#fOrg').value.trim()}; salvar(); Object.assign(d,estado.nome); }
+  if(id==='logo'){ estado.desejado.logo=true; salvar(); enviaEstado(); }
+  RT.send('cmd',{alvo:id,acao:'mostrar',dados:d}); toast('Mostrando: '+OVERLAYS.find(o=>o.id===id).nome);
+}
+function esconderOv(id){
+  tap(); if(id==='logo'){ estado.desejado.logo=false; salvar(); enviaEstado(); }
+  RT.send('cmd',{alvo:id,acao:'esconder'});
+}
+$('#ovCards').innerHTML=OVERLAYS.map(o=>`
+  <div class="card" id="ov-${o.id}">
+    <h2>${o.nome}<span class="badge" id="bd-${o.id}">FORA</span></h2>
+    <p class="desc">${o.desc}</p>
+    ${o.nomeForm?`
+      <div class="field"><label>Nome</label><input id="fNome"></div>
+      <div class="field"><label>Cargo</label><input id="fCargo"></div>
+      <div class="field"><label>Instituição (opcional)</label><input id="fOrg"></div>
+      <div class="chips">${PRESETS.map((p,i)=>`<button class="chip" data-preset="${i}">${p.nome}</button>`).join('')}</div>`:''}
+    <div class="row">
+      <button class="btn gold" data-show="${o.id}">${o.fixa?'Ligar':'Mostrar'}</button>
+      <button class="btn" data-hide="${o.id}">${o.fixa?'Desligar':'Esconder'}</button>
+    </div>
+  </div>`).join('');
+$('#fNome').value=estado.nome.nome; $('#fCargo').value=estado.nome.cargo; $('#fOrg').value=estado.nome.org;
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{ const p=PRESETS[+b.dataset.preset]; $('#fNome').value=p.nome; $('#fCargo').value=p.cargo; $('#fOrg').value=p.org; tap(); });
+document.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>mostrarOv(b.dataset.show));
+document.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>esconderOv(b.dataset.hide));
+$('#hideAll').onclick=()=>{ tap(); estado.desejado.logo=false; salvar(); enviaEstado(); RT.send('cmd',{alvo:'todos',acao:'esconder'}); toast('Todos os overlays escondidos'); };
+function pintaOv(id,v){ estado.visivel[id]=v; const b=$('#bd-'+id); if(!b) return; b.textContent=v?'● NO AR':'FORA'; b.classList.toggle('live',v); }
+
+/* ---------- links ---------- */
+$('#linkList').innerHTML=OVERLAYS.map(o=>`
+  <div class="link"><div class="kick" style="margin-bottom:5px">${o.nome}</div><code id="lk-${o.id}">${urlOf('../overlays/'+o.arq)+salaQ}</code>
+    <div class="row"><button class="btn sm gold" data-copy="lk-${o.id}">Copiar link</button><button class="btn sm" data-prev="${o.arq}">Prévia</button></div></div>`).join('');
+$('#lnkApres').textContent=urlOf('../apresentacao/')+salaQ;
+async function copiar(t){
+  try{ await navigator.clipboard.writeText(t); }
+  catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+  tap(); toast('Link copiado!');
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-copy]'); if(c) copiar($('#'+c.dataset.copy).textContent);
+  const o=e.target.closest('[data-open]'); if(o) window.open($('#'+o.dataset.open).textContent,'_blank');
+  const p=e.target.closest('[data-prev]'); if(p) window.open(urlOf('../overlays/'+p.dataset.prev)+'?demo=1&bg=1'+(salaQ?'&'+salaQ.slice(1):''),'_blank');
+});
+
+/* ---------- tempo real ---------- */
+const DEV=[['apresentacao','Telão'],['logo','Logo'],['dados','Dados'],['instagram','Instagram'],['nome','Nome']];
+function pintaDev(st){
+  const n={}; Object.values(st||{}).forEach(arr=>arr.forEach(p=>{ const k=p.tipo==='apresentacao'?'apresentacao':p.alvo; if(k) n[k]=(n[k]||0)+1; }));
+  $('#devices').innerHTML=DEV.map(([k,l])=>`<div class="dev ${n[k]?'on':''}"><i></i>${l}${n[k]>1?' ×'+n[k]:''}</div>`).join('');
+}
+pintaDev({});
+function enviaEstado(){ RT.send('estado',{overlays:{logo:estado.desejado.logo}}); }
+RT.onStatus(s=>{ const c=$('#conn'); c.className='conn '+s; c.querySelector('span').textContent=s==='online'?'ONLINE':s==='offline'?'SEM CONEXÃO':'CONECTANDO'; });
+RT.onPresence(pintaDev);
+RT.on('status',s=>{
+  if(s.alvo==='apresentacao'){ if(typeof s.slide==='number') pintaSlide(s.slide);
+    if(s.video) $('#vidInfo').textContent=s.video.total?`Vídeo ${s.video.indice+1} de ${s.video.total}${s.video.titulo?' · '+s.video.titulo:''} — ${s.video.tocando?'tocando':'pausado'}`:'Nenhum vídeo carregado no telão'; }
+  else pintaOv(s.alvo,!!s.visivel);
+});
+RT.on('ola',()=>enviaEstado());
+RT.on('_conectado',()=>{ RT.send('pergunta',{}); enviaEstado(); });
+RT.presenca({id:'controle-'+Math.random().toString(36).slice(2,7),tipo:'controle'}).start();
+
+/* mantém a tela do celular acesa */
+let lock=null; async function acordado(){ try{ if('wakeLock' in navigator && document.visibilityState==='visible') lock=await navigator.wakeLock.request('screen'); }catch(e){} }
+acordado(); document.addEventListener('visibilitychange',acordado);
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
