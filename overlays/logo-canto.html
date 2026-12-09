@@ -10,7 +10,7 @@
     ?demo=1  toca sozinho ao abrir (teste)
     ?bg=1          fundo escuro de teste
     ?canto=dir     canto: dir (superior direito, padrão) ou esq (superior esquerdo)
-    ?tempo=0       segundos na tela (0 = fica fixa até mandar esconder — padrão)
+    ?tempo=0       segundos na tela (0 = fica fixa — padrão). A logo aparece sozinha ao abrir e fica sempre ligada.
   Por código: window.mostrar() / window.esconder()
 -->
 <style>
@@ -74,8 +74,9 @@ function mostrar(){ clearTimeout(timer); bug.classList.remove('out'); void bug.o
 function esconder(){ clearTimeout(timer); if(!bug.classList.contains('in')) return;
   bug.classList.remove('in'); void bug.offsetWidth; bug.classList.add('out'); timer=setTimeout(()=>bug.classList.remove('out'),900); }
 window.mostrar=mostrar; window.esconder=esconder;
-if(P.get('demo')==='1') setTimeout(mostrar,600);
-ligarOverlay('logo',{persistente:true,mostrar:()=>mostrar(),esconder,visivel:()=>bug.classList.contains('in')});
+// sempre ligada: aparece sozinha ao abrir (só some se mandar Desligar no app)
+setTimeout(mostrar,600);
+ligarOverlay('logo',{persistente:true,sempre:true,mostrar:()=>mostrar(),esconder,visivel:()=>bug.classList.contains('in')});
 </script>
 </body>
 </html>

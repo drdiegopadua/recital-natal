@@ -13,7 +13,7 @@ function ligarOverlay(ID, api) {
   RT.on('estado', e => {
     const quer = e && e.overlays && e.overlays[ID];
     if (quer === true && api.persistente && !api.visivel()) api.mostrar({});
-    if (quer === false && api.persistente && api.visivel()) api.esconder();
+    if (quer === false && api.persistente && !api.sempre && api.visivel()) api.esconder();
   });
   RT.on('pergunta', report);
   RT.on('_conectado', () => { RT.send('ola', { alvo: ID }); report(); });

@@ -153,7 +153,7 @@ header h1 small{display:block;font-family:'Montserrat';font-size:10.5px;letter-s
 <!-- ================= LIVE (overlays) ================= -->
 <section class="page" id="pLive">
   <div id="ovCards"></div>
-  <button class="btn red" style="width:100%" id="hideAll">Esconder todos os overlays</button>
+  <button class="btn red" style="width:100%" id="hideAll">Esconder todos (menos a logo)</button>
 </section>
 
 <!-- ================= LINKS ================= -->
@@ -189,7 +189,7 @@ const SLIDES=[
   ['Orquestra de Sopros das Montanhas','Apresentação 01'],['Alunos de Piano','Apresentação 02'],['Orquestra de Viola das Montanhas','Apresentação 03'],
   ['Orquestra Jônice Tristão','Apresentação 04'],['Agradecimento','Pais, familiares e equipe'],['Encerramento','Boa noite e Feliz Natal']];
 const OVERLAYS=[
-  {id:'logo', nome:'Logo fixa no canto', arq:'logo-canto.html', desc:'Logo do instituto no canto superior direito. Fica fixa até esconder.', fixa:true},
+  {id:'logo', nome:'Logo fixa no canto', arq:'logo-canto.html', desc:'Logo do instituto no canto superior direito. Liga sozinha e fica o tempo todo na live. Só use Desligar se precisar tirar.', fixa:true},
   {id:'dados', nome:'Dados do evento', arq:'dados-evento.html', desc:'Recital de Natal · orquestras de Viola, Sopros, Cordas e Piano. Sai sozinho em 12 s.'},
   {id:'instagram', nome:'Instagram + Site', arq:'instagram-site.html', desc:'@institutodasmontanhas e depois o site. Cerca de 16 s, sai sozinho.'},
   {id:'nome', nome:'Nome de quem fala', arq:'nome-orador.html', desc:'Letreiro com nome e cargo. Sai sozinho em 10 s.', nomeForm:true},
@@ -202,7 +202,7 @@ const urlOf=rel=>new URL(rel,location.href).href.split('#')[0];
 
 /* ---------- estado ---------- */
 const store=JSON.parse(localStorage.getItem('recital.ctrl')||'{}');
-const estado={slide:null, desejado:Object.assign({logo:false},store.desejado||{}), visivel:{}, nome:store.nome||PRESETS[0]};
+const estado={slide:null, desejado:Object.assign({logo:true},store.desejado||{}), visivel:{}, nome:store.nome||PRESETS[0]};
 $('#autoNome').checked=!!store.autoNome;
 function salvar(){ localStorage.setItem('recital.ctrl',JSON.stringify({desejado:estado.desejado,nome:estado.nome,autoNome:$('#autoNome').checked})); }
 $('#autoNome').onchange=salvar;
@@ -261,7 +261,7 @@ $('#fNome').value=estado.nome.nome; $('#fCargo').value=estado.nome.cargo; $('#fO
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{ const p=PRESETS[+b.dataset.preset]; $('#fNome').value=p.nome; $('#fCargo').value=p.cargo; $('#fOrg').value=p.org; tap(); });
 document.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>mostrarOv(b.dataset.show));
 document.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>esconderOv(b.dataset.hide));
-$('#hideAll').onclick=()=>{ tap(); estado.desejado.logo=false; salvar(); enviaEstado(); RT.send('cmd',{alvo:'todos',acao:'esconder'}); toast('Todos os overlays escondidos'); };
+$('#hideAll').onclick=()=>{ tap(); ['dados','instagram','nome'].forEach(id=>RT.send('cmd',{alvo:id,acao:'esconder'})); toast('Overlays escondidos (a logo continua)'); };
 function pintaOv(id,v){ estado.visivel[id]=v; const b=$('#bd-'+id); if(!b) return; b.textContent=v?'● NO AR':'FORA'; b.classList.toggle('live',v); }
 
 /* ---------- links ---------- */
