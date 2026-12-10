@@ -136,7 +136,10 @@ body.hide-cursor{cursor:none}
 /* ---------- Slide 2 : Vídeos ---------- */
 #s2 .wrap{position:relative;width:1500px;height:844px;border-radius:26px;overflow:hidden;
   box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 0 2px rgba(227,194,126,.55),0 0 80px rgba(227,194,126,.15);background:#000}
-#s2 video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+#s2 .wrap{transition:width .6s ease,height .6s ease}
+#s2 video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block;opacity:0}
+#s2 video.on{opacity:1;z-index:1}
+#s2 .amb{position:absolute;inset:-8%;width:116%;height:116%;z-index:0;filter:blur(60px) saturate(1.3);opacity:.55;pointer-events:none}
 #s2 .label{position:absolute;top:44px;left:50%;transform:translateX(-50%);text-align:center;z-index:3;white-space:nowrap}
 #s2 .label .kicker{font-size:18px}
 #s2 .tag{position:absolute;left:30px;bottom:28px;z-index:4;background:rgba(13,3,5,.72);border:1px solid rgba(227,194,126,.5);
@@ -322,17 +325,18 @@ body.hide-cursor{cursor:none}
   <!-- ====== SLIDE 2 · VÍDEOS INSTITUCIONAIS ====== -->
   <section class="slide" id="s2" data-name="Vídeos institucionais">
     <div class="label a down" style="--d:.2s"><div class="kicker">Abertura · Vídeos Institucionais</div></div>
+    <canvas class="amb" id="amb" width="64" height="36"></canvas>
     <div class="wrap a zoom" style="--d:.4s;margin-top:70px">
-      <video id="vid" playsinline preload="auto"></video>
+      <video id="vidA" playsinline preload="auto"></video>
+      <video id="vidB" playsinline preload="auto"></video>
       <div class="tag hide" id="vidTag"></div>
       <div class="startbtn hidden" id="vidStart"><div class="play"></div><div class="kicker">Clique ou pressione P para iniciar</div></div>
       <div class="empty hidden" id="vidEmpty">
         <h3>Vídeos institucionais</h3>
-        <p>Coloque os vídeos na pasta <code>apresentacao/videos/</code> com os nomes
-          <code>01.mp4</code>, <code>02.mp4</code>, <code>03.mp4</code>…<br>ou escolha os arquivos agora:</p>
+        <p>Coloque os vídeos na pasta <code>apresentacao/videos/</code> e dê dois cliques em
+          <code>ATUALIZAR VIDEOS.bat</code>.<br>Ou escolha os arquivos agora:</p>
         <label class="btn">ESCOLHER VÍDEOS<input type="file" id="vidPick" accept="video/*" multiple hidden></label>
       </div>
-      <div class="curtain" id="vidCurtain"></div>
     </div>
   </section>
 
@@ -516,6 +520,7 @@ body.hide-cursor{cursor:none}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../shared/rt.js"></script>
+<script src="videos/lista.js" charset="utf-8"></script>
 <script>
 /* ==========================================================
    CONFIG — edite aqui
@@ -523,7 +528,9 @@ body.hide-cursor{cursor:none}
 const CONFIG = {
   // Nome do(a) Presidente (deixe vazio para mostrar só "Instituto Cultural das Montanhas")
   presidente: "Marcelo Dutra Coutinho",
-  // Vídeos do slide 2, tocados em sequência. Coloque os arquivos na pasta videos/
+  // Vídeos do slide 2: tocam TODOS os vídeos da pasta videos/, em ordem alfabética, um atrás do outro.
+  // Depois de colocar ou tirar vídeos da pasta, dê dois cliques em "ATUALIZAR VIDEOS.bat".
+  // (a lista abaixo só é usada se a pasta não tiver lista)
   videos: [
     { src: "videos/01.mp4", titulo: "LICC" },
     { src: "videos/02.mp4", titulo: "Grupo Tristão" },
@@ -593,43 +600,71 @@ addEventListener('mousemove',()=>{ ui.classList.add('show'); document.body.class
   clearTimeout(uiT); uiT=setTimeout(()=>{ui.classList.remove('show');document.body.classList.add('hide-cursor')},2500); });
 
 /* ---------- Vídeos (slide 2) ---------- */
-const vid=document.getElementById('vid'), vTag=document.getElementById('vidTag'),
-      vStart=document.getElementById('vidStart'), vEmpty=document.getElementById('vidEmpty'), vCurtain=document.getElementById('vidCurtain');
-let playlist=[...CONFIG.videos], vi=0, failed=0;
+// Dois players se revezam: enquanto um toca, o próximo vídeo já fica carregado,
+// então a troca é instantânea (sem tela preta entre os vídeos).
+const vA=document.getElementById('vidA'), vB=document.getElementById('vidB'), wrapV=document.querySelector('#s2 .wrap'),
+      vTag=document.getElementById('vidTag'), vStart=document.getElementById('vidStart'), vEmpty=document.getElementById('vidEmpty');
+const amb=document.getElementById('amb'), actx=amb.getContext('2d');
+let vid=vA, vNext=vB, vi=0;
+const LISTA=(window.VIDEOS_LISTA||[]).filter(Boolean);
+let playlist=LISTA.length ? LISTA.map(n=>({src:'videos/'+encodeURIComponent(n),titulo:''})) : [...CONFIG.videos];
 
+function ajustaMoldura(v){ // moldura no formato do vídeo (deitado ou em pé)
+  const w=v.videoWidth, h=v.videoHeight; if(!w||!h) return;
+  const k=Math.min(1700/w, 880/h); wrapV.style.width=Math.round(w*k)+'px'; wrapV.style.height=Math.round(h*k)+'px';
+}
+function prepara(el,i){
+  el.dataset.idx=i;
+  if(i>=playlist.length){ el.removeAttribute('src'); el.load(); return; }
+  el.src=playlist[i].src; el.load();
+}
+function mostraAtivo(){
+  vid.classList.add('on'); vNext.classList.remove('on'); ajustaMoldura(vid);
+  const it=playlist[vi]||{}; vTag.textContent=it.titulo||''; vTag.classList.toggle('hide',!it.titulo);
+}
 function loadVideo(i){
-  vi=i; const item=playlist[i]; if(!item) return finishVideos();
+  if(!playlist.length){ vEmpty.classList.remove('hidden'); return; }
   vEmpty.classList.add('hidden');
-  vid.src=item.src; vid.load();
-  vTag.textContent=item.titulo||''; vTag.classList.toggle('hide',!item.titulo);
+  vi=Math.max(0,Math.min(i,playlist.length-1));
+  vid.pause(); vNext.pause(); prepara(vid,vi); prepara(vNext,vi+1); mostraAtivo();
   if(slides[cur]?.id==='s2') tryPlay();
+}
+function avanca(){
+  if(vi>=playlist.length-1){ finishVideos(); return; }
+  const old=vid; vid=vNext; vNext=old; vi++;
+  try{ vid.currentTime=0; }catch(e){}
+  mostraAtivo(); tryPlay();
+  old.pause(); prepara(old,vi+1);
 }
 function tryPlay(){
   const p=vid.play();
   if(p) p.then(()=>{vStart.classList.add('hidden'); setTimeout(()=>vTag.classList.add('hide'),5000);})
          .catch(err=>{ if(err.name==='NotAllowedError') vStart.classList.remove('hidden'); });
 }
-vid.addEventListener('error',()=>{
-  // arquivo não encontrado: remove da lista e tenta o próximo
-  playlist.splice(vi,1);
-  if(playlist.length===0){ vEmpty.classList.remove('hidden'); return; }
-  if(vi<playlist.length) loadVideo(vi); else finishVideos();
-});
-vid.addEventListener('ended',()=>{
-  if(vi<playlist.length-1){ vCurtain.classList.add('on'); setTimeout(()=>{ loadVideo(vi+1); vCurtain.classList.remove('on'); },800); }
-  else finishVideos();
+[vA,vB].forEach(v=>{
+  v.addEventListener('ended',()=>{ if(v===vid) avanca(); });
+  v.addEventListener('loadedmetadata',()=>{ if(v===vid) ajustaMoldura(v); });
+  v.addEventListener('error',()=>{
+    if(!v.getAttribute('src')) return;
+    const idx=+v.dataset.idx; playlist.splice(idx,1);          // arquivo com problema: pula
+    if(!playlist.length){ vEmpty.classList.remove('hidden'); return; }
+    if(v===vid){ if(idx<playlist.length) loadVideo(idx); else finishVideos(); }
+    else prepara(v,idx);
+  });
+  v.onclick=()=>togglePlay();
 });
 function finishVideos(){ if(CONFIG.avancarAposVideos && slides[cur]?.id==='s2') next(); }
 function togglePlay(){ if(slides[cur]?.id!=='s2') return; if(vid.paused) tryPlay(); else vid.pause(); }
-function nextVideo(){ if(slides[cur]?.id!=='s2') return; if(vi<playlist.length-1) loadVideo(vi+1); }
+function nextVideo(){ if(slides[cur]?.id!=='s2') return; avanca(); }
 vStart.onclick=()=>tryPlay();
-vid.onclick=()=>togglePlay();
 document.getElementById('vidPick').addEventListener('change',e=>{
-  const files=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name));
+  const files=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,'pt',{numeric:true}));
   if(!files.length) return;
   playlist=files.map(f=>({src:URL.createObjectURL(f),titulo:''}));
   loadVideo(0); tryPlay();
 });
+// brilho ambiente: as cores do vídeo se espalham, desfocadas, pelo fundo do slide
+setInterval(()=>{ if(slides[cur]?.id==='s2' && vid.readyState>=2 && !vid.paused){ try{ actx.drawImage(vid,0,0,64,36); }catch(e){} } },120);
 loadVideo(0);
 
 function onEnter(id){
@@ -702,7 +737,7 @@ if(window.RT){
   });
   RT.on('pergunta',rep);
   RT.on('_conectado',rep);
-  vid.addEventListener('play',rep); vid.addEventListener('pause',rep);
+  [vA,vB].forEach(v=>{ v.addEventListener('play',rep); v.addEventListener('pause',rep); });
   RT.start();
 }
 

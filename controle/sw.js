@@ -1,5 +1,5 @@
 // Controle Recital de Natal — cache simples (rede primeiro, cache se cair)
-const CACHE = 'recital-ctrl-v3';
+const CACHE = 'recital-ctrl-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png',
   '../shared/rt.js', '../apresentacao/assets/logo-dourado.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
