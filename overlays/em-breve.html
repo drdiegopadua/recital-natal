@@ -41,9 +41,14 @@ body.bg{background:#333}
 .info{margin-top:40px;font-family:Montserrat,sans-serif;font-weight:700;font-size:30px;letter-spacing:.22em;color:#e9d3a0;text-transform:uppercase}
 .info b{color:#fff}
 .sub{margin-top:14px;font-family:Montserrat,sans-serif;font-weight:600;font-size:24px;letter-spacing:.12em;color:#cbb58a}
+/* ?auto=1 — o LiveNow tira uma "foto" da página ao ligar: tudo já visível, sem animação de entrada */
+body.estatico #tela{opacity:1;visibility:visible;transition:none}
+body.estatico .a,body.estatico #tela.on .a{opacity:1;animation:none}
+body.estatico #tela.on .soon{animation:none}
 </style>
 </head>
 <body>
+<script>if(/[?&]auto=1/.test(location.search)) document.body.classList.add('estatico');</script>
 <div id="tela">
   <div class="foto"></div><div class="sh"></div><canvas id="pt"></canvas>
   <div id="stage">
@@ -81,7 +86,7 @@ function esconder(){ tela.classList.remove('on'); }
 window.mostrar=mostrar; window.esconder=esconder;
 ligarOverlay('embreve',{mostrar,esconder,visivel:()=>tela.classList.contains('on')});
 // ?auto=1: aparece sozinho assim que a página abre (ligar/desligar pelo botão do próprio LiveNow)
-if(P.get('demo')==='1'||P.get('auto')==='1') setTimeout(mostrar,300);
+if(P.get('auto')==='1') tela.classList.add('on'); else if(P.get('demo')==='1') setTimeout(mostrar,300);
 </script>
 </body>
 </html>
