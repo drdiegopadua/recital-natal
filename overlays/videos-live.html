@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overlay · Vídeos institucionais</title>
+<!--
+  OVERLAY · Vídeos institucionais em tela cheia, um após o outro.
+  Fica invisível até o app mandar "Mostrar"; aí cobre a tela da live, toca os 6 vídeos
+  em sequência e, no fim do último, some sozinho.
+  Parâmetros: ?demo=1 (toca ao abrir, para teste) · ?bg=1 (fundo de teste)
+-->
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:transparent;overflow:hidden}
+body.bg{background:linear-gradient(135deg,#3a2a22,#16100c)}
+#tela{position:fixed;inset:0;background:#0a0204;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s}
+#tela.on{opacity:1;visibility:visible;transition:opacity .9s ease}
+#amb{position:absolute;inset:-8%;width:116%;height:116%;filter:blur(60px) saturate(1.3) brightness(.55);opacity:.9}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s}
+video.ativo{opacity:1}
+#som{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);display:none;background:rgba(13,3,5,.85);border:2px solid #e3c27e;
+  color:#f7e2ad;font:700 clamp(14px,2.2vw,26px)/1.2 Montserrat,Arial,sans-serif;padding:.7em 1.4em;border-radius:40px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="tela">
+  <canvas id="amb" width="64" height="36"></canvas>
+  <video id="vA" playsinline preload="auto"></video>
+  <video id="vB" playsinline preload="auto"></video>
+  <div id="som">🔇 Toque para ligar o som</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../shared/rt.js"></script>
+<script src="../shared/overlay-link.js"></script>
+<script>
+const LISTA=['video1.mp4','video2.mp4','video3.mp4','video4.mp4','video5.mp4','video6.mp4'].map(n=>'videos/'+n);
+const P=new URLSearchParams(location.search);
+if(P.get('bg')==='1') document.body.classList.add('bg');
+const tela=document.getElementById('tela'), som=document.getElementById('som');
+const vA=document.getElementById('vA'), vB=document.getElementById('vB');
+let ativo=vA, prox=vB, idx=0, ligado=false;
+
+function carrega(el,i){ if(i>=LISTA.length){ el.removeAttribute('src'); el.load(); return; }
+  if(el.dataset.i!==String(i)){ el.dataset.i=i; el.src=LISTA[i]; el.load(); } }
+carrega(vA,0); carrega(vB,1);   // já deixa o 1º e o 2º prontos ao abrir
+
+function toca(el){
+  el.muted=false;
+  const p=el.play();
+  if(p) p.then(()=>{ som.style.display='none'; }).catch(()=>{ el.muted=true; el.play().catch(()=>{}); som.style.display='block'; });
+}
+function mostrar(d){
+  idx=(d&&+d.inicio)||0; ligado=true;
+  ativo=vA; prox=vB; carrega(ativo,idx); carrega(prox,idx+1);
+  ativo.currentTime=0; vA.classList.toggle('ativo',ativo===vA); vB.classList.toggle('ativo',ativo===vB);
+  tela.classList.add('on'); toca(ativo); avisa();
+}
+function esconder(){ ligado=false; tela.classList.remove('on'); setTimeout(()=>{ if(!ligado){ vA.pause(); vB.pause(); idx=0; ativo=vA; prox=vB; carrega(vA,0); carrega(vB,1);} },1000); avisa(); }
+function avanca(){
+  if(!ligado) return;
+  if(idx>=LISTA.length-1){ esconder(); return; }
+  idx++; const velho=ativo; ativo=prox; prox=velho;
+  ativo.currentTime=0; ativo.muted=velho.muted; ativo.classList.add('ativo'); velho.classList.remove('ativo');
+  toca(ativo); velho.pause(); carrega(velho,idx+1); avisa();
+}
+[vA,vB].forEach(v=>{
+  v.addEventListener('ended',()=>{ if(v===ativo) avanca(); });
+  v.addEventListener('error',()=>{ if(v===ativo && ligado) avanca(); });
+});
+som.onclick=()=>{ ativo.muted=false; prox.muted=false; ativo.play(); som.style.display='none'; };
+// brilho de fundo com as cores do vídeo (preenche as laterais dos vídeos em pé)
+const ctx=document.getElementById('amb').getContext('2d');
+setInterval(()=>{ if(ligado && ativo.readyState>=2) try{ ctx.drawImage(ativo,0,0,64,36); }catch(e){} },150);
+
+function avisa(){ if(window.RT) RT.send('status',{alvo:'videos',visivel:ligado,video:{indice:idx,total:LISTA.length,tocando:ligado&&!ativo.paused,mudo:ativo.muted}}); }
+setInterval(()=>{ if(ligado) avisa(); },3000);
+window.mostrar=mostrar; window.esconder=esconder;
+ligarOverlay('videos',{mostrar,esconder,visivel:()=>ligado});
+RT.on('cmd',c=>{ if(c.alvo==='videos' && c.acao==='pular') avanca(); });
+if(P.get('demo')==='1') setTimeout(()=>mostrar({}),800);
+</script>
+</body>
+</html>
