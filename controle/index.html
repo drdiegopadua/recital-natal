@@ -314,7 +314,11 @@ RT.presenca({id:'controle-'+Math.random().toString(36).slice(2,7),tipo:'controle
 let lock=null; async function acordado(){ try{ if('wakeLock' in navigator && document.visibilityState==='visible') lock=await navigator.wakeLock.request('screen'); }catch(e){} }
 acordado(); document.addEventListener('visibilitychange',acordado);
 
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+  // quando sai uma versão nova do app, recarrega sozinho uma vez
+  let recarregou=false; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(recarregou) return; recarregou=true; location.reload(); });
+}
 </script>
 </body>
 </html>
