@@ -193,6 +193,7 @@ const SLIDES=[
   ['Orquestra de Sopros das Montanhas','Apresentação 01'],['Alunos de Piano','Apresentação 02'],['Orquestra de Viola das Montanhas','Apresentação 03'],
   ['Orquestra Jônice Tristão','Apresentação 04'],['Agradecimento','Pais, familiares e equipe'],['Encerramento','Boa noite e Feliz Natal']];
 const OVERLAYS=[
+  {id:'embreve', nome:'⏳ Em instantes (tela cheia)', arq:'em-breve.html', desc:'Tela de espera "A apresentação já vai começar", com o Recital de Natal, data e local. Fica até você tocar em Esconder.'},
   {id:'videos', nome:'🎬 Vídeos institucionais (tela cheia)', arq:'videos-live.html', desc:'Cobre a tela da live e passa os 6 vídeos, um após o outro (cerca de 6 min). No fim do último, sai sozinho e volta a câmera.', pular:true},
   {id:'logo', nome:'Logo fixa no canto', arq:'logo-canto.html', desc:'Logo do instituto no canto superior direito. Liga sozinha e fica o tempo todo na live. Só use Desligar se precisar tirar.', fixa:true},
   {id:'dados', nome:'Dados do evento', arq:'dados-evento.html', desc:'Recital de Natal · orquestras de Viola, Sopros, Cordas e Piano. Sai sozinho em 12 s.'},
@@ -269,7 +270,7 @@ document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{ const p=PR
 document.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>mostrarOv(b.dataset.show));
 document.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>esconderOv(b.dataset.hide));
 document.querySelectorAll('[data-pular]').forEach(b=>b.onclick=()=>{ tap(); RT.send('cmd',{alvo:b.dataset.pular,acao:'pular'}); toast('Próximo vídeo'); });
-$('#hideAll').onclick=()=>{ tap(); ['dados','instagram','nome','videos'].forEach(id=>RT.send('cmd',{alvo:id,acao:'esconder'})); toast('Overlays escondidos (a logo continua)'); };
+$('#hideAll').onclick=()=>{ tap(); ['dados','instagram','nome','videos','embreve'].forEach(id=>RT.send('cmd',{alvo:id,acao:'esconder'})); toast('Overlays escondidos (a logo continua)'); };
 function pintaOv(id,v){ estado.visivel[id]=v; const b=$('#bd-'+id); if(!b) return; b.textContent=v?'● NO AR':'FORA'; b.classList.toggle('live',v); }
 
 /* ---------- links ---------- */
@@ -289,7 +290,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- tempo real ---------- */
-const DEV=[['apresentacao','Telão'],['videos','Vídeos'],['logo','Logo'],['dados','Dados'],['instagram','Instagram'],['nome','Nome']];
+const DEV=[['apresentacao','Telão'],['embreve','Em instantes'],['videos','Vídeos'],['logo','Logo'],['dados','Dados'],['instagram','Instagram'],['nome','Nome']];
 function pintaDev(st){
   const n={}; Object.values(st||{}).forEach(arr=>arr.forEach(p=>{ const k=p.tipo==='apresentacao'?'apresentacao':p.alvo; if(k) n[k]=(n[k]||0)+1; }));
   $('#devices').innerHTML=DEV.map(([k,l])=>`<div class="dev ${n[k]?'on':''}"><i></i>${l}${n[k]>1?' ×'+n[k]:''}</div>`).join('');

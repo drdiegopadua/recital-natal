@@ -17,8 +17,9 @@ body.bg{background:linear-gradient(135deg,#3a2a22,#16100c)}
 #tela{position:fixed;inset:0;background:#0a0204;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s}
 #tela.on{opacity:1;visibility:visible;transition:opacity .9s ease}
 #amb{position:absolute;inset:-8%;width:116%;height:116%;filter:blur(60px) saturate(1.3) brightness(.55);opacity:.9}
-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s}
-video.ativo{opacity:1}
+/* o vídeo é DESENHADO num canvas: o LiveNow (iPhone) captura a página como imagem e não enxerga a camada do <video> */
+video{position:absolute;left:0;top:0;width:4px;height:4px;opacity:.01;pointer-events:none}
+#tv{position:absolute;inset:0;width:100%;height:100%}
 #som{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);display:none;background:rgba(13,3,5,.85);border:2px solid #e3c27e;
   color:#f7e2ad;font:700 clamp(14px,2.2vw,26px)/1.2 Montserrat,Arial,sans-serif;padding:.7em 1.4em;border-radius:40px;cursor:pointer}
 </style>
@@ -26,6 +27,7 @@ video.ativo{opacity:1}
 <body>
 <div id="tela">
   <canvas id="amb" width="64" height="36"></canvas>
+  <canvas id="tv" width="1920" height="1080"></canvas>
   <video id="vA" playsinline preload="auto"></video>
   <video id="vB" playsinline preload="auto"></video>
   <div id="som">🔇 Toque para ligar o som</div>
@@ -72,6 +74,20 @@ som.onclick=()=>{ ativo.muted=false; prox.muted=false; ativo.play(); som.style.d
 // brilho de fundo com as cores do vídeo (preenche as laterais dos vídeos em pé)
 const ctx=document.getElementById('amb').getContext('2d');
 setInterval(()=>{ if(ligado && ativo.readyState>=2) try{ ctx.drawImage(ativo,0,0,64,36); }catch(e){} },150);
+const tv=document.getElementById('tv'), tctx=tv.getContext('2d');
+function ajustaTv(){ const r=Math.min(devicePixelRatio||1,2); const w=Math.round(innerWidth*r), h=Math.round(innerHeight*r); if(tv.width!==w||tv.height!==h){ tv.width=w; tv.height=h; } }
+addEventListener('resize',ajustaTv); ajustaTv();
+let ultimo=0;
+function desenha(){
+  if(ligado && ativo.readyState>=2 && ativo.videoWidth){
+    const W=tv.width,H=tv.height, k=Math.min(W/ativo.videoWidth,H/ativo.videoHeight), w=ativo.videoWidth*k, h=ativo.videoHeight*k;
+    tctx.clearRect(0,0,W,H);
+    try{ tctx.drawImage(ativo,(W-w)/2,(H-h)/2,w,h); }catch(e){}
+  } else if(!ligado) tctx.clearRect(0,0,tv.width,tv.height);
+  ultimo=performance.now();
+}
+(function loop(){ desenha(); requestAnimationFrame(loop); })();
+setInterval(()=>{ if(performance.now()-ultimo>45) desenha(); },33);   // reserva, se o app frear o requestAnimationFrame
 
 function avisa(){ if(window.RT) RT.send('status',{alvo:'videos',visivel:ligado,video:{indice:idx,total:LISTA.length,tocando:ligado&&!ativo.paused,mudo:ativo.muted}}); }
 setInterval(()=>{ if(ligado) avisa(); },3000);

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overlay · Em instantes</title>
+<!--
+  OVERLAY · Tela cheia "A apresentação já vai começar" (para antes do início da live).
+  Fica até você mandar Esconder no app. Parâmetros: ?demo=1 (aparece ao abrir) · ?bg=1
+-->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Marcellus&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:transparent;overflow:hidden}
+body.bg{background:#333}
+#tela{position:fixed;inset:0;overflow:hidden;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 0s 1s}
+#tela.on{opacity:1;visibility:visible;transition:opacity 1s ease}
+.foto{position:absolute;inset:-4%;background:url(../apresentacao/assets/foto-orquestra-4k.jpg) center/cover;filter:blur(6px) brightness(.45) saturate(1.1);animation:kb 40s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1.05)}to{transform:scale(1.16) translate(-2%,1%)}}
+.sh{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(60,8,18,.35),rgba(18,3,8,.92) 75%)}
+#pt{position:absolute;inset:0;width:100%;height:100%}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.a{opacity:0}
+#tela.on .a{animation:up 1.2s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes up{from{opacity:0;transform:translateY(40px);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+.logo{height:150px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}
+.rec{font-family:Marcellus,serif;color:#f7e2ad;font-size:58px;letter-spacing:.3em;padding-left:.3em;margin-top:34px}
+.natal{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:190px;line-height:.95;margin-top:-6px;
+  background:linear-gradient(100deg,#c8983f 0%,#fff6dc 25%,#e3c27e 45%,#fff6dc 60%,#c8983f 100%);background-size:250% 100%;
+  -webkit-background-clip:text;color:transparent;animation:gold 6s linear infinite;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}
+@keyframes gold{to{background-position:-250% 0}}
+.soon{margin-top:46px;display:flex;align-items:center;gap:26px;padding:22px 56px;border-radius:80px;border:2px solid #e3c27e;
+  background:linear-gradient(160deg,rgba(110,18,32,.9),rgba(40,6,12,.9));box-shadow:0 0 50px rgba(227,194,126,.3);
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:64px;color:#fff3d6}
+#tela.on .soon{animation:up 1.2s cubic-bezier(.2,.8,.2,1) forwards .9s, pulse 2.6s ease-in-out infinite 2.2s}
+@keyframes pulse{0%,100%{box-shadow:0 0 36px rgba(227,194,126,.25)}50%{box-shadow:0 0 80px rgba(247,226,173,.6)}}
+.dots{display:flex;gap:10px}
+.dots i{width:14px;height:14px;border-radius:50%;background:#e3c27e;animation:dot 1.4s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+.info{margin-top:40px;font-family:Montserrat,sans-serif;font-weight:700;font-size:30px;letter-spacing:.22em;color:#e9d3a0;text-transform:uppercase}
+.info b{color:#fff}
+.sub{margin-top:14px;font-family:Montserrat,sans-serif;font-weight:600;font-size:24px;letter-spacing:.12em;color:#cbb58a}
+</style>
+</head>
+<body>
+<div id="tela">
+  <div class="foto"></div><div class="sh"></div><canvas id="pt"></canvas>
+  <div id="stage">
+    <img class="logo a" style="animation-delay:.1s" src="../apresentacao/assets/logo-dourado.png" alt="">
+    <div class="rec a" style="animation-delay:.35s">RECITAL DE</div>
+    <div class="a" style="animation-delay:.55s"><div class="natal">Natal</div></div>
+    <div class="soon a"><div class="dots"><i></i><i></i><i></i></div><span id="frase">A apresentação já vai começar</span><div class="dots"><i></i><i></i><i></i></div></div>
+    <div class="info a" style="animation-delay:1.2s">Centro Cultural José Ribeiro Tristão · <b>10/12 · 19h</b></div>
+    <div class="sub a" style="animation-delay:1.4s">Orquestras de Viola, Sopros, Cordas e Piano</div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../shared/rt.js"></script>
+<script src="../shared/overlay-link.js"></script>
+<script>
+const P=new URLSearchParams(location.search);
+if(P.get('bg')==='1') document.body.classList.add('bg');
+const tela=document.getElementById('tela'), stage=document.getElementById('stage');
+function fit(){ const k=Math.min(innerWidth/1920,innerHeight/1080); stage.style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`; }
+addEventListener('resize',fit); fit();
+// partículas douradas
+const cv=document.getElementById('pt'), cx=cv.getContext('2d'); let ps=[];
+function rs(){ cv.width=innerWidth; cv.height=innerHeight; ps=Array.from({length:70},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.2+.6,v:Math.random()*.4+.15,a:Math.random()*Math.PI*2})); }
+addEventListener('resize',rs); rs();
+(function anima(){ cx.clearRect(0,0,cv.width,cv.height);
+  if(tela.classList.contains('on')) for(const p of ps){ p.y-=p.v; p.a+=.03; if(p.y<-5){p.y=cv.height+5;p.x=Math.random()*cv.width;}
+    cx.globalAlpha=.35+.45*Math.abs(Math.sin(p.a)); cx.fillStyle='#f3d796'; cx.shadowColor='#f7e2ad'; cx.shadowBlur=8;
+    cx.beginPath(); cx.arc(p.x+Math.sin(p.a)*6,p.y,p.r,0,7); cx.fill(); }
+  requestAnimationFrame(anima); })();
+const FRASES=['A apresentação já vai começar','Em instantes, o espetáculo vai começar','Fique com a gente!'];
+let fi=0; setInterval(()=>{ const el=document.getElementById('frase'); el.style.transition='opacity .5s'; el.style.opacity=0;
+  setTimeout(()=>{ fi=(fi+1)%FRASES.length; el.textContent=FRASES[fi]; el.style.opacity=1; },500); },7000);
+function mostrar(){ tela.classList.remove('on'); void tela.offsetWidth; tela.classList.add('on'); }
+function esconder(){ tela.classList.remove('on'); }
+window.mostrar=mostrar; window.esconder=esconder;
+ligarOverlay('embreve',{mostrar,esconder,visivel:()=>tela.classList.contains('on')});
+if(P.get('demo')==='1') setTimeout(mostrar,500);
+</script>
+</body>
+</html>
