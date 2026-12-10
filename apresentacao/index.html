@@ -259,6 +259,17 @@ body.hide-cursor{cursor:none}
 #s9 .thanks{margin-top:26px;font-size:26px;color:#efe3c8;letter-spacing:.08em}
 #s9 .center{margin-top:-160px}
 
+/* ---------- Tela de início (libera o som) ---------- */
+#gate{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(5,1,2,.62);backdrop-filter:blur(3px);transition:opacity .6s}
+#gate.hidden{opacity:0;pointer-events:none;display:flex!important}
+#gate button{cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:14px;padding:34px 60px;border-radius:30px;
+  background:linear-gradient(160deg,rgba(90,15,26,.95),rgba(28,6,10,.95));border:2px solid #e3c27e;color:#f7e2ad;font-family:'Montserrat',sans-serif;
+  box-shadow:0 0 60px rgba(227,194,126,.35),0 20px 60px rgba(0,0,0,.6);animation:gatePulse 2.2s ease-in-out infinite}
+#gate .ic{width:92px;height:92px;border-radius:50%;background:linear-gradient(135deg,#f7e2ad,#b8893d);display:flex;align-items:center;justify-content:center;color:#2b0a10;font-size:40px;padding-left:8px}
+#gate b{font-size:26px;letter-spacing:.2em}
+#gate small{font-size:16px;color:#d9c7a4;letter-spacing:.04em}
+@keyframes gatePulse{0%,100%{box-shadow:0 0 40px rgba(227,194,126,.25),0 20px 60px rgba(0,0,0,.6)}50%{box-shadow:0 0 80px rgba(247,226,173,.55),0 20px 60px rgba(0,0,0,.6)}}
+
 /* ---------- UI ---------- */
 #ui{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;
   opacity:0;transition:opacity .5s;pointer-events:none}
@@ -516,6 +527,8 @@ body.hide-cursor{cursor:none}
 </div>
 </div>
 
+<div id="gate"><button id="gateBtn" type="button"><span class="ic">▶</span><b>INICIAR APRESENTAÇÃO</b><small>Clique uma vez (ou aperte qualquer tecla) para liberar o som dos vídeos</small></button></div>
+
 <div id="ui">
   <button class="fs" id="fsBtn">⛶ TELA CHEIA (F)</button>
   <div id="dots"></div>
@@ -748,7 +761,7 @@ slides[0].classList.add('loopcycle');
 /* ---------- Controle remoto (app no celular) ---------- */
 if(window.RT){
   RT.presenca({id:'apresentacao-'+Math.random().toString(36).slice(2,7),tipo:'apresentacao'});
-  const rep=()=>RT.send('status',{alvo:'apresentacao',slide:cur,video:{tocando:!vid.paused,indice:vi,total:playlist.length,titulo:(playlist[vi]||{}).titulo||''}});
+  const rep=()=>RT.send('status',{alvo:'apresentacao',slide:cur,som:somLiberado,video:{tocando:!vid.paused,indice:vi,total:playlist.length,titulo:(playlist[vi]||{}).titulo||''}});
   RT.on('cmd',c=>{
     if(c.alvo!=='apresentacao') return;
     if(c.acao==='ir') go(+c.slide);
@@ -766,6 +779,36 @@ if(window.RT){
   [vA,vB].forEach(v=>{ v.addEventListener('play',rep); v.addEventListener('pause',rep); });
   RT.start();
 }
+
+/* ---------- Som liberado ----------
+   O navegador só deixa vídeo tocar COM SOM depois de um clique/tecla na página.
+   Por isso, ao abrir, aparece "Iniciar apresentação": um clique libera o som para a noite toda
+   (inclusive quando os slides são trocados pelo celular). Se o navegador já liberar sozinho
+   (aberto pelo ABRIR APRESENTACAO.bat), essa tela nem aparece. */
+let somLiberado=false;
+const gate=document.getElementById('gate');
+function liberarSom(e){
+  if(somLiberado) return;
+  somLiberado=true; gate.classList.add('hidden');
+  semSom=false; vA.muted=false; vB.muted=false; vSom.classList.add('hidden');
+  if(e){
+    e.stopImmediatePropagation(); e.preventDefault();   // esse clique/tecla só libera o som
+    if(e.type==='pointerdown') addEventListener('click',ev=>{ev.stopImmediatePropagation();ev.preventDefault();},{capture:true,once:true});
+    if(!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});
+  }
+  if(window.RT) RT.send('status',{alvo:'apresentacao',slide:cur,som:true});
+  if(slides[cur]?.id==='s2' && vid.paused) tryPlay();
+}
+addEventListener('pointerdown',liberarSom,true);
+addEventListener('keydown',liberarSom,true);
+// testa se o navegador já permite som sem clique (ex.: aberto pelo atalho .bat)
+(function testaAutoplay(){
+  const n=800, buf=new ArrayBuffer(44+n*2), d=new DataView(buf), w=(o,t)=>[...t].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF'); d.setUint32(4,36+n*2,true); w(8,'WAVE'); w(12,'fmt '); d.setUint32(16,16,true); d.setUint16(20,1,true); d.setUint16(22,1,true);
+  d.setUint32(24,8000,true); d.setUint32(28,16000,true); d.setUint16(32,2,true); d.setUint16(34,16,true); w(36,'data'); d.setUint32(40,n*2,true);
+  const a=new Audio(URL.createObjectURL(new Blob([buf],{type:'audio/wav'})));
+  const p=a.play(); if(p) p.then(()=>{ a.pause(); liberarSom(null); }).catch(()=>{});
+})();
 
 /* ---------- Início ---------- */
 const startAt=parseInt((location.hash||'#1').slice(1))||1;
