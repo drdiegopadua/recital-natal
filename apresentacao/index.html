@@ -159,6 +159,9 @@ body.hide-cursor{cursor:none}
   box-shadow:0 0 50px rgba(227,194,126,.4);animation:breathe 2.4s ease-in-out infinite}
 #s2 .play::after{content:"";border-left:46px solid var(--gold2);border-top:28px solid transparent;border-bottom:28px solid transparent;margin-left:12px}
 .hidden{display:none!important}
+#s2 .som{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:5;white-space:nowrap;
+  background:rgba(13,3,5,.85);border:1.5px solid var(--gold);border-radius:40px;padding:12px 26px;font-weight:700;font-size:20px;color:var(--gold2);
+  animation:breathe 1.6s ease-in-out infinite}
 #s2 .curtain{position:absolute;inset:0;z-index:6;pointer-events:none;background:#000;opacity:0;transition:opacity .8s}
 #s2 .curtain.on{opacity:1}
 
@@ -330,6 +333,7 @@ body.hide-cursor{cursor:none}
       <video id="vidA" playsinline preload="auto"></video>
       <video id="vidB" playsinline preload="auto"></video>
       <div class="tag hide" id="vidTag"></div>
+      <div class="som hidden" id="vidSom">🔇 Clique ou aperte qualquer tecla para ligar o som</div>
       <div class="startbtn hidden" id="vidStart"><div class="play"></div><div class="kicker">Clique ou pressione P para iniciar</div></div>
       <div class="empty hidden" id="vidEmpty">
         <h3>Vídeos institucionais</h3>
@@ -636,11 +640,33 @@ function avanca(){
   mostraAtivo(); tryPlay();
   old.pause(); prepara(old,vi+1);
 }
+// Plano B: se o navegador bloquear o som, o vídeo começa MUDO (nunca fica parado)
+// e o som liga no primeiro clique ou tecla em qualquer lugar.
+let semSom=false;
+const vSom=document.getElementById('vidSom');
 function tryPlay(){
+  vid.muted=semSom; vNext.muted=semSom;
   const p=vid.play();
-  if(p) p.then(()=>{vStart.classList.add('hidden'); setTimeout(()=>vTag.classList.add('hide'),5000);})
-         .catch(err=>{ if(err.name==='NotAllowedError') vStart.classList.remove('hidden'); });
+  if(p) p.then(()=>{vStart.classList.add('hidden'); vSom.classList.toggle('hidden',!semSom); setTimeout(()=>vTag.classList.add('hide'),5000);})
+         .catch(err=>{
+           if(err.name!=='NotAllowedError') return;
+           semSom=true; vid.muted=true; vNext.muted=true;
+           vid.play().then(()=>{ vStart.classList.add('hidden'); vSom.classList.remove('hidden'); })
+                     .catch(()=>vStart.classList.remove('hidden'));
+         });
 }
+function ligarSom(e){
+  if(!semSom) return;
+  semSom=false; vA.muted=false; vB.muted=false; vSom.classList.add('hidden');
+  if(slides[cur]?.id==='s2'){
+    // esse clique/tecla serve só para ligar o som: não pausa o vídeo nem troca de slide
+    e.stopImmediatePropagation(); e.preventDefault();
+    if(e.type==='pointerdown') addEventListener('click',ev=>{ev.stopImmediatePropagation();ev.preventDefault();},{capture:true,once:true});
+    if(vid.paused) tryPlay();
+  }
+}
+addEventListener('pointerdown',ligarSom,true);
+addEventListener('keydown',ligarSom,true);
 [vA,vB].forEach(v=>{
   v.addEventListener('ended',()=>{ if(v===vid) avanca(); });
   v.addEventListener('loadedmetadata',()=>{ if(v===vid) ajustaMoldura(v); });
