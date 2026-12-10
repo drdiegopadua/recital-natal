@@ -193,8 +193,8 @@ const SLIDES=[
   ['Orquestra de Sopros das Montanhas','Apresentação 01'],['Alunos de Piano','Apresentação 02'],['Orquestra de Viola das Montanhas','Apresentação 03'],
   ['Orquestra Jônice Tristão','Apresentação 04'],['Agradecimento','Pais, familiares e equipe'],['Encerramento','Boa noite e Feliz Natal']];
 const OVERLAYS=[
-  {id:'embreve', nome:'⏳ Em instantes (tela cheia)', arq:'em-breve.html', desc:'Tela de espera "A apresentação já vai começar", com o Recital de Natal, data e local. Fica até você tocar em Esconder.'},
-  {id:'videos', nome:'🎬 Vídeos institucionais (tela cheia)', arq:'videos-live.html', desc:'Cobre a tela da live e passa os 6 vídeos, um após o outro (cerca de 6 min). No fim do último, sai sozinho e volta a câmera.', pular:true},
+  {id:'embreve', nome:'⏳ Em instantes (tela cheia)', arq:'em-breve.html', auto:true, desc:'Use o botão do próprio LiveNow para ligar/desligar (o link já abre mostrando). Tela de espera "A apresentação já vai começar", com o Recital de Natal, data e local. Fica até você tocar em Esconder.'},
+  {id:'videos', nome:'🎬 Vídeos institucionais (tela cheia)', arq:'videos-live.html', auto:true, desc:'Use o botão do próprio LiveNow: ao ligar, os vídeos começam do 1º. Cobre a tela da live e passa os 6 vídeos, um após o outro (cerca de 6 min). No fim do último, sai sozinho e volta a câmera.', pular:true},
   {id:'logo', nome:'Logo fixa no canto', arq:'logo-canto.html', desc:'Logo do instituto no canto superior direito. Liga sozinha e fica o tempo todo na live. Só use Desligar se precisar tirar.', fixa:true},
   {id:'dados', nome:'Dados do evento', arq:'dados-evento.html', desc:'Recital de Natal · orquestras de Viola, Sopros, Cordas e Piano. Sai sozinho em 12 s.'},
   {id:'instagram', nome:'Instagram + Site', arq:'instagram-site.html', desc:'@institutodasmontanhas e depois o site. Cerca de 16 s, sai sozinho.'},
@@ -275,7 +275,7 @@ function pintaOv(id,v){ estado.visivel[id]=v; const b=$('#bd-'+id); if(!b) retur
 
 /* ---------- links ---------- */
 $('#linkList').innerHTML=OVERLAYS.map(o=>`
-  <div class="link"><div class="kick" style="margin-bottom:5px">${o.nome}</div><code id="lk-${o.id}">${urlOf('../overlays/'+o.arq)+salaQ}</code>
+  <div class="link"><div class="kick" style="margin-bottom:5px">${o.nome}</div><code id="lk-${o.id}">${urlOf('../overlays/'+o.arq)+(o.auto?(salaQ?salaQ+'&':'?')+'auto=1':salaQ)}</code>
     <div class="row"><button class="btn sm gold" data-copy="lk-${o.id}">Copiar link</button><button class="btn sm" data-prev="${o.arq}">Prévia</button></div></div>`).join('');
 $('#lnkApres').textContent=urlOf('../apresentacao/')+salaQ;
 async function copiar(t){

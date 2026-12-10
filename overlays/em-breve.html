@@ -80,7 +80,8 @@ function mostrar(){ tela.classList.remove('on'); void tela.offsetWidth; tela.cla
 function esconder(){ tela.classList.remove('on'); }
 window.mostrar=mostrar; window.esconder=esconder;
 ligarOverlay('embreve',{mostrar,esconder,visivel:()=>tela.classList.contains('on')});
-if(P.get('demo')==='1') setTimeout(mostrar,500);
+// ?auto=1: aparece sozinho assim que a página abre (ligar/desligar pelo botão do próprio LiveNow)
+if(P.get('demo')==='1'||P.get('auto')==='1') setTimeout(mostrar,300);
 </script>
 </body>
 </html>

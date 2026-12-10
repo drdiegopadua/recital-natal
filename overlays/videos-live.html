@@ -51,6 +51,8 @@ function toca(el){
   el.muted=false;
   const p=el.play();
   if(p) p.then(()=>{ som.style.display='none'; }).catch(()=>{ el.muted=true; el.play().catch(()=>{}); som.style.display='block'; });
+  // se o app não deixar tocar com som (e nem avisar), toca sem som para não ficar parado
+  setTimeout(()=>{ if(ligado && el===ativo && el.paused){ el.muted=true; el.play().catch(()=>{}); som.style.display='block'; } },2500);
 }
 function mostrar(d){
   idx=(d&&+d.inicio)||0; ligado=true;
@@ -94,7 +96,8 @@ setInterval(()=>{ if(ligado) avisa(); },3000);
 window.mostrar=mostrar; window.esconder=esconder;
 ligarOverlay('videos',{mostrar,esconder,visivel:()=>ligado});
 RT.on('cmd',c=>{ if(c.alvo==='videos' && c.acao==='pular') avanca(); });
-if(P.get('demo')==='1') setTimeout(()=>mostrar({}),800);
+// ?auto=1: começa sozinho assim que a página abre (ligar/desligar pelo botão do próprio LiveNow)
+if(P.get('demo')==='1'||P.get('auto')==='1') setTimeout(()=>mostrar({}),600);
 </script>
 </body>
 </html>
